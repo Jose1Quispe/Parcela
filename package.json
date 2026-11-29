@@ -1,0 +1,11 @@
+{
+  "name": "parcela",
+  "private": true,
+  "packageManager": "pnpm@10.33.0",
+  "scripts": {
+    "dev": "pnpm --filter @parcela/web dev",
+    "check": "pnpm --filter @parcela/web typecheck",
+    "build": "pnpm --filter @parcela/web build",
+    "preview": "pnpm --filter @parcela/web preview"
+  }
+}
