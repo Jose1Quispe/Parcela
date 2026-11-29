@@ -72,7 +72,7 @@ Probar la firma en móvil por separado de la instalación. Phantom ofrece conexi
 
 Agregar la elección de **café, maíz o cacao** al crear la meta. Hacer primero el café en 3D como referencia y sumar los otros dos después de probar la escena en un teléfono. El saldo y las acciones de la app quedan en controles HTML. La escena consume los mismos estados de ahorro y cuidado en los tres cultivos.
 
-La primera implementación importa Three.js bajo demanda y reutiliza el relieve, la textura satelital y los ríos de Quri-Ñawi. La cámara ortográfica conserva la vista de maqueta. Los tres cultivos se construyen con geometrías instanciadas y se carga en escena el cultivo seleccionado. La vista satelital y los indicadores de texto acompañan a los dispositivos donde WebGL no está disponible.
+La implementación importa Three.js bajo demanda y reutiliza la textura satelital y los ríos de Quri-Ñawi en una superficie plana. La cámara ortográfica conserva la vista de maqueta. Hay seis lotes, cada uno con su propia meta y estado de cultivo, y los tres cultivos se construyen con geometrías instanciadas. La vista satelital y los controles de lote siguen disponibles en dispositivos sin WebGL.
 
 ### Fase 5 Revisión y piloto
 
