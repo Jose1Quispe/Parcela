@@ -6,19 +6,19 @@ Este monorepo se trabaja con Git local. La app web de `apps/web/` muestra seis l
 
 ## Arranque local
 
-Desde la raíz de Parcela, con Node.js 24 y pnpm 10:
+Desde PowerShell en la raíz de Parcela:
 
 ```powershell
-pnpm.cmd install --frozen-lockfile --store-dir .pnpm-store
 pnpm.cmd dev
 ```
 
-Abre el enlace de localhost que imprime Vite. `pnpm.cmd check` comprueba los tipos y `pnpm.cmd build` genera el sitio estático en `apps/web/dist/`. Usa `pnpm.cmd preview` para servir esa compilación en local. En Bash, usa `pnpm`.
+Abre el enlace de localhost que imprime Vite en Edge. La web se puede revisar desde Windows. Si necesitas reinstalar las dependencias, ejecuta primero `pnpm.cmd install --frozen-lockfile --store-dir .pnpm-store`. `pnpm.cmd check` comprueba los tipos y `pnpm.cmd build` genera el sitio estático en `apps/web/dist/`. Usa `pnpm.cmd preview` para servir esa compilación en local. Ubuntu en WSL2 se usa para compilar el programa Rust y arrancar el validador local.
 
 Para probar el *service worker*, usa la compilación con `preview`. La prueba de instalación en un teléfono requiere servir esa misma compilación desde un origen HTTPS confiable para el dispositivo.
 
 ## Documentación
 
+- [Guía de revisión en Windows, bitácora y próximos pasos](doc/GUIA-DE-REVISION.md).
 - [Informe de producto y arquitectura](doc/INFORME-DEL-PROYECTO.md).
 - [Plan de construcción, entorno y PWA](doc/PLAN-DE-CONSTRUCCION.md).
 - [Herramientas, wallets de prueba y despliegue en Devnet](doc/DEVNET.md).
