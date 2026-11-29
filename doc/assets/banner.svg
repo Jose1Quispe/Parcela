@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="420" viewBox="0 0 1280 420" role="img" aria-labelledby="title description">
+  <title id="title">Parcela — Tu ahorro también crece</title>
+  <desc id="description">Banner verde oscuro con tres parcelas isométricas y plantas que representan el crecimiento de una meta de ahorro.</desc>
+  <defs>
+    <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#101713"/><stop offset="1" stop-color="#263c29"/></linearGradient>
+    <linearGradient id="soil" x2="0" y2="1"><stop stop-color="#354e32"/><stop offset="1" stop-color="#233827"/></linearGradient>
+    <pattern id="rows" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M0 15H30" stroke="#8ba475" stroke-width="2" opacity=".4"/></pattern>
+    <g id="sprout"><path d="M0 6V-12" stroke="#a7c47a" stroke-width="3" stroke-linecap="round"/><path d="M0-4C-17-1-18-19-5-15L0-7C5-22 22-16 14-8L0-4" fill="#d9ed9b"/></g>
+  </defs>
+  <rect width="1280" height="420" rx="24" fill="url(#bg)"/>
+  <path d="M700 0V420M0 352H1280" stroke="#d9ed9b" opacity=".08"/>
+  <rect x="64" y="57" width="42" height="42" rx="11" fill="#2c4129" stroke="#71865a"/>
+  <g fill="#d9ed9b"><rect x="75" y="68" width="8" height="8" rx="2"/><rect x="87" y="68" width="8" height="8" rx="2"/><rect x="87" y="80" width="8" height="8" rx="2"/></g>
+  <text x="123" y="85" fill="#c0cbb4" font-family="Arial,sans-serif" font-size="17" letter-spacing="3">AHORRO QUE CULTIVAS</text>
+  <text x="60" y="196" fill="#edf0df" font-family="Georgia,serif" font-size="91" letter-spacing="-4">Parcela</text>
+  <text x="65" y="252" fill="#d9ed9b" font-family="Arial,sans-serif" font-size="30">Tu ahorro también crece.</text>
+  <text x="65" y="295" fill="#abb7a7" font-family="Arial,sans-serif" font-size="19">Una meta. Pequeños aportes. Un cultivo que avanza.</text>
+  <text x="65" y="389" fill="#c0cbb4" font-family="Arial,sans-serif" font-size="15" letter-spacing="2">SOLANA DEVNET  ·  PWA  ·  HECHO EN BOLIVIA</text>
+  <g transform="translate(932 191)">
+    <path d="M-180 65 0-35 196 73 13 177Z" fill="#101e14"/>
+    <path d="M-180 45 0-55 196 53 13 157Z" fill="url(#soil)" stroke="#71865a" stroke-width="2"/>
+    <path d="M-180 45 0-55 196 53 13 157Z" fill="url(#rows)"/>
+    <path d="M-118 11 72 122M-58-22 133 87" stroke="#a8b776" stroke-width="5" opacity=".7"/>
+    <g transform="translate(-111 33)"><use href="#sprout" transform="translate(0 0) scale(.5)"/><use href="#sprout" transform="translate(25 14) scale(.5)"/><use href="#sprout" transform="translate(50 28) scale(.5)"/></g>
+    <g transform="translate(-43 -2)"><use href="#sprout" transform="translate(0 0) scale(.8)"/><use href="#sprout" transform="translate(28 16) scale(.8)"/><use href="#sprout" transform="translate(56 32) scale(.8)"/><use href="#sprout" transform="translate(84 48) scale(.8)"/></g>
+    <g transform="translate(18 -27)"><use href="#sprout"/><use href="#sprout" transform="translate(29 16)"/><use href="#sprout" transform="translate(58 32)"/><use href="#sprout" transform="translate(87 48)"/><use href="#sprout" transform="translate(116 64)"/></g>
+  </g>
+  <rect x="1030" y="62" width="179" height="36" rx="18" fill="#d9ed9b"/>
+  <text x="1119" y="85" text-anchor="middle" fill="#172018" font-family="Arial,sans-serif" font-size="14" font-weight="700">CULTIVA TU META</text>
+</svg>

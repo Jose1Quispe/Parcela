@@ -2,7 +2,7 @@
 
 **Proyecto en una frase.** Parcela hace visible el ahorro por metas mediante cultivos que crecen en lotes digitales.
 
-**Estado al 29 de noviembre de 2026.** Prototipo web y PWA con seis lotes y un simulador de emprendimientos bolivianos. El programa de ahorro en Anchor compila y pasó la prueba en un validador local. Quedan pendientes el despliegue en Devnet, la integración con Phantom y las pruebas en teléfonos físicos.
+**Estado al 29 de noviembre de 2026.** La PWA consulta las bóvedas del programa publicado en Solana Devnet y admite firmas a través de Phantom. La prueba registró una meta, un aporte de 3 y un retiro de 1. Emprendimientos compara escenarios de negocios ficticios. Queda pendiente probar la instalación y la firma en teléfonos físicos.
 
 La [guía de revisión](GUIA-DE-REVISION.md) reúne el arranque en Windows, el recorrido de prueba, la bitácora y los próximos pasos.
 
@@ -34,12 +34,12 @@ Qapital ya ofrece ahorro automatizado y metas con seguimiento visual. La diferen
 
 ## Solución y experiencia
 
-Cada meta tiene un monto objetivo, un saldo y una parcela. Los seis lotes se pueden seleccionar desde el mapa o sus botones. El comportamiento actual se puede probar en Windows con cantidades simuladas y actividad guardada por lote en el navegador.
+Cada meta tiene un monto objetivo, un saldo y una parcela. Los seis lotes se pueden seleccionar desde el mapa o sus botones. En Windows se puede consultar el estado público o conectar Phantom para operar con tokens de prueba.
 
 1. **Crear una meta.** La persona elige un lote libre, escribe un nombre como «Mi primera laptop», define el monto y elige café, maíz o cacao con frecuencia semanal, quincenal o mensual.
-2. **Aportar.** El botón **Simular aporte** registra un movimiento en ese lote. El saldo y el cultivo avanzan.
-3. **Ver el avance.** El panel muestra la cantidad ahorrada, la que falta y la última actividad. **Simular atraso** permite ver cómo se seca la parcela con el mismo saldo.
-4. **Retirar.** El botón **Simular retiro** actualiza el saldo y la etapa. La app comprueba que el monto sea positivo y esté dentro del saldo del lote.
+2. **Aportar.** El botón **Aportar** prepara la transacción. Después de firmar y confirmar, la app lee el nuevo saldo de la bóveda.
+3. **Ver el avance.** El panel muestra la cantidad ahorrada, la que falta y la actividad. El cuidado se calcula según la fecha del último aporte registrado.
+4. **Retirar.** El botón **Retirar** solicita la firma. La app y el programa comprueban el monto y el saldo disponible.
 
 | Saldo frente a la meta | Etapa del cultivo | Qué ve la persona |
 | --- | --- | --- |
@@ -58,20 +58,20 @@ La escena Three.js conserva la textura satelital y los ríos de Quri-Ñawi sobre
 
 | Prioridad | Alcance |
 | --- | --- |
-| Interfaz disponible | Web adaptable con seis lotes, aportes y retiros simulados, actividad, tres cultivos y simulador de negocios ficticios |
+| Interfaz disponible | Web adaptable con seis lotes, aportes y retiros en Devnet, actividad, tres cultivos y escenarios de negocios ficticios |
 | PWA disponible en compilación | Manifiesto, iconos y precaché. La reapertura sin conexión se verificó en Chromium |
-| Evidencia técnica actual | Programa de Anchor y prueba de integración con tokens de prueba en un validador local |
-| Integración pendiente | Desplegar en Devnet, conectar Phantom, actualizar el ahorro desde la bóveda y verificar las firmas en Explorer |
+| Evidencia técnica actual | Programa Anchor desplegado en Devnet y firmas públicas de creación, aporte y retiro |
+| Pruebas pendientes | Instalación y firma en teléfonos físicos |
 | Después del primer piloto | Recordatorios, aportes recurrentes, sincronización de nombres y controles para pausar u ocultar el cuidado visual |
 | Evolución financiera | Integración con una entidad para operar con fondos reales. Los rendimientos requerirían un producto financiero específico. Cualquier crédito futuro usaría activos elegibles como respaldo y reglas de garantía claras |
 
-La parcela representa el saldo. En la interfaz actual ese dato viene de movimientos simulados. En las pruebas del programa se transfieren tokens locales mediante SPL.
+La parcela representa el saldo de la bóveda asociada a la meta en Solana Devnet.
 
 ## Arquitectura y datos
 
-Hoy la web lee las metas y sus movimientos del almacenamiento del navegador. Three.js recibe el cultivo, el avance y el estado de cuidado por lote. El simulador de Emprendimientos usa datos ficticios incluidos en la app. El programa Anchor se prueba por separado mediante un cliente que lee el IDL generado y se conecta al validador local.
+La web consulta las metas y los movimientos por RPC. Guarda el nombre, el cultivo y la frecuencia en el navegador. Three.js recibe el cultivo, el avance y el estado de cuidado por lote. Emprendimientos usa datos ficticios incluidos en la app.
 
-El flujo de Devnet previsto se muestra abajo. El navegador prepara las instrucciones y la wallet solicita la firma. El programa crea la bóveda y usa el SPL Token Program para mover el activo. La interfaz calculará la etapa del cultivo a partir del saldo confirmado por RPC.
+El navegador prepara las instrucciones con el IDL y Phantom solicita la firma. El programa crea la bóveda y usa el SPL Token Program para mover el activo. La interfaz calcula la etapa del cultivo a partir del saldo confirmado por RPC.
 
 ```mermaid
 flowchart LR
@@ -92,11 +92,11 @@ flowchart LR
 
 | Dato | Ubicación y responsabilidad |
 | --- | --- |
-| Dueño, identificador aleatorio de 16 bytes, monto objetivo, mint y bump | Cuenta `Goal` del programa. Su dirección derivada, o PDA, se calcula con el prefijo `goal`, la wallet del dueño y el identificador. El monto se guarda como `u64` |
+| Dueño, identificador de 16 bytes, monto objetivo, mint y bump | Cuenta `Goal` del programa. El identificador de la web se deriva del lote. La PDA se calcula con el prefijo `goal`, la wallet y el identificador |
 | Saldo disponible | Cuenta de tokens asociada, o ATA, del mint permitido, con la PDA de la meta como autoridad. Se consulta en la red |
-| Nombre de la meta | Almacenamiento local del navegador. Para la integración se propone asociarlo a la wallet y a la cuenta de meta |
+| Nombre de la meta | Almacenamiento local del navegador, asociado a la wallet y al lote |
 | Etapa y avance | Derivados en la interfaz a partir del saldo y del objetivo. Se compara el saldo con los umbrales mediante aritmética entera en unidades mínimas. Para dibujar la barra, el progreso se limita a 100 % |
-| Actividad reciente | Lista local simulada hoy. En Devnet se propone consultar por RPC las transacciones confirmadas de la bóveda y deduplicarlas por firma |
+| Actividad reciente | Cambios del saldo de la bóveda leídos de transacciones confirmadas y deduplicados por firma |
 
 La cuenta de meta y la bóveda son públicas. Los nombres personalizados y demás datos personales se guardan fuera de la cadena. Un tercero puede transferir directamente al ATA de la bóveda. El saldo los incluye y la actividad los puede mostrar como transferencias externas. Esto mantiene el progreso ligado a fondos disponibles aun cuando el depósito no pasó por la interfaz de Parcela. [Direcciones derivadas](https://solana.com/docs/core/pda) · [Cuentas de tokens](https://solana.com/docs/tokens/basics/create-token-account) · [Consulta de firmas por dirección](https://solana.com/docs/rpc/http/getsignaturesforaddress)
 
@@ -108,13 +108,13 @@ La cuenta de meta y la bóveda son públicas. Los nombres personalizados y demá
 | `deposit` | Exigir la firma del dueño. Transferir un monto positivo desde su ATA hacia la ATA de la meta. Validar la relación entre firmante, meta, mint y cuentas |
 | `withdraw` | Exigir la firma del dueño y comprobar el saldo suficiente. La PDA autoriza la transferencia desde la bóveda hacia la ATA del mismo dueño. El destino y el mint se derivan o validan en el programa |
 
-El programa usa el SPL Token Program clásico y comprueba en cada movimiento que el mint coincida con el registrado para la meta. La prueba local genera su propio mint. La integración de Devnet usará el mint de prueba seleccionado en la app, con USDC de prueba de Circle como opción para el primer recorrido. [Direcciones oficiales de USDC](https://developers.circle.com/stablecoins/usdc-contract-addresses) · [Faucet de Circle](https://faucet.circle.com/)
+El programa usa el SPL Token Program clásico y comprueba que el mint coincida con el de la meta. El recorrido registrado usa un mint SPL de prueba propio. La PWA usa por defecto USDC de prueba de Circle al crear metas. [Direcciones oficiales de USDC](https://developers.circle.com/stablecoins/usdc-contract-addresses) · [Faucet de Circle](https://faucet.circle.com/)
 
 ### Confirmación y fallos de red
 
-Para la futura conexión con wallet, la interfaz deberá distinguir **pendiente de firma**, **enviada**, **confirmada**, **fallida** y **confirmación por verificar**. Tras el envío conservará la firma y consultará su estado. Al confirmar, volverá a leer el saldo de la bóveda con compromiso `confirmed` antes de actualizar el cultivo.
+La interfaz espera la firma, conserva el identificador del intento, consulta su confirmación y vuelve a leer el saldo de la bóveda con compromiso `confirmed` antes de actualizar el cultivo.
 
-Si hay un timeout, el cliente deberá consultar la firma y la vigencia de la transacción antes de ofrecer otro envío. El cambio de wallet deberá recargar los datos del nuevo dueño. Los casos de error previstos incluyen doble clic, comisión insuficiente, saldo de tokens insuficiente, firma rechazada y errores de RPC. [Transacciones de Solana](https://solana.com/docs/core/transactions) · [Compromiso y límites de RPC](https://solana.com/docs/rpc)
+Si hay un timeout, el cliente consulta la firma y la vigencia de la transacción antes de volver a enviar. El cambio de wallet recarga las metas del nuevo dueño. [Transacciones de Solana](https://solana.com/docs/core/transactions) · [Compromiso y límites de RPC](https://solana.com/docs/rpc)
 
 ## Stack tecnológico y recursos
 
@@ -123,22 +123,22 @@ Si hay un timeout, el cliente deberá consultar la firma y la vigencia de la tra
 | Web | React, TypeScript, Vite y CSS | Una app estática con un flujo corto, fácil de desplegar y probar |
 | Escena | Three.js con carga diferida, terreno plano y cultivos instanciados | Seis lotes visibles en una maqueta y respaldo satelital |
 | PWA | Vite PWA con manifiesto y precaché | Carga web adaptable y reapertura sin conexión |
-| Wallet | Phantom y adaptador compatible previstos para la integración | Firma explícita del usuario y conexión con el cliente de Anchor |
-| Cliente de Solana | `@anchor-lang/core`, `@solana/web3.js` v1 y `@solana/spl-token` | El cliente de prueba carga el IDL y ejecuta instrucciones en el validador local |
+| Wallet | Proveedor de Phantom para Solana | Firma explícita de cada transacción |
+| Cliente de Solana | `@solana/web3.js` e IDL en la PWA. `@anchor-lang/core` y `@solana/spl-token` en la prueba de Node | Construye instrucciones, confirma transacciones y lee metas y saldos |
 | Programa | Rust, Anchor y SPL Token Program | Implementa las reglas de creación, aporte y retiro con cuentas verificables |
 | Entorno y gestión | Node.js 24, pnpm workspaces y Git local en Windows. AVM, Anchor 1.2.2 y Agave 4.1.2 en Ubuntu | La web se puede revisar en Windows y el programa se compila en WSL2 |
-| Despliegue | Vista local hoy. HTTPS para probar la instalación en teléfonos y Devnet para las pruebas en red | La app y el programa se prueban por separado en la siguiente fase |
+| Despliegue | Vista web local y programa público en Devnet | HTTPS en teléfono para revisar la instalación de la PWA |
 | Pruebas | Comprobación de tipos, compilación web, navegador y prueba de integración del programa | Verifica la interfaz, los movimientos locales de prueba y el rechazo de retiros indebidos |
 
-La web actual se sirve como app estática y usa almacenamiento del navegador. El próximo cliente requerirá configurar el cluster, la URL RPC pública, el Program ID, el IDL y el mint de prueba. Las claves y frases de recuperación se conservan en su wallet o fuera del repositorio. [Preparación del programa y cuentas](DEVNET.md)
+La web se sirve como app estática. Usa por defecto el RPC de Solana Devnet y comprueba la red antes de enviar una transacción. [Preparación del programa y cuentas](DEVNET.md)
 
 [Guía de Vite](https://vite.dev/guide/) · [Instalación de Anchor](https://www.anchor-lang.com/docs/installation) · [Compatibilidad del cliente TypeScript](https://www.anchor-lang.com/docs/clients/typescript) · [Workspace de pnpm](https://pnpm.io/workspaces) · [Versiones LTS de Node.js](https://nodejs.org/en/about/previous-releases)
 
 ## Pruebas y criterios de entrega
 
-En Chromium se verificaron el mapa y sus controles, recarga, seis lotes, conservación de una meta de la versión anterior, aportes y retiros simulados, escenarios de Emprendimientos y reapertura sin conexión. La prueba del programa creó una meta, depositó y retiró tokens locales. También comprobó los rechazos por firmante distinto, monto cero y saldo insuficiente.
+La prueba local del programa verificó la creación, el aporte y el retiro, además de rechazar operaciones inválidas. Se verificaron en Devnet las firmas de creación, aporte y retiro. [Evidencia pública](evidencia-devnet.json)
 
-Los casos de la tabla corresponden a la integración con Devnet pendiente:
+La tabla reúne los criterios para probar la integración con Devnet.
 
 | Caso | Comportamiento esperado |
 | --- | --- |
@@ -171,7 +171,7 @@ La economía del producto depende de la licencia, el costo de incorporar y atend
 
 | Bloque | Trabajo | Evidencia para avanzar |
 | --- | --- | --- |
-| 1. Flujo en la red | El flujo local ya pasó. Fondear la wallet de prueba y desplegar en Devnet | Programa consultable en Devnet |
+| 1. Flujo en la red | Despliegue, creación, aporte y retiro confirmados | Programa y firmas consultables en Devnet |
 | 2. Experiencia web | Revisión de la interfaz actual e integración de wallet y saldo confirmado | El recorrido se puede repetir desde la app y en Explorer |
 | 3. Pruebas y publicación | Verificar errores y probar la instalación y firma en teléfonos físicos | Otra persona completa el recorrido desde un navegador limpio |
 | 4. Entrega de hackathon, si se decide postular | Preparar imágenes, grabar demo, revisar enlaces y confirmar equipo y envío en el panel | Envío confirmado y enlaces accesibles para el jurado |
@@ -237,7 +237,7 @@ Parcela/
 └── README.md
 ```
 
-- `apps/web` contiene los flujos simulados, la escena, el cálculo de etapas y la configuración PWA.
+- `apps/web` contiene el flujo de Devnet, la escena, el cálculo de etapas y la configuración PWA.
 - `packages/solana-client/test-vault.mjs` prueba la bóveda con el IDL que genera Anchor en `target/idl/`.
 - `programs/parcela/src/lib.rs` contiene las instrucciones y el estado del programa.
 - El `package.json` raíz ofrece `pnpm dev`, `pnpm check`, `pnpm build` y `pnpm test:program`. El [README](../README.md) explica el arranque.

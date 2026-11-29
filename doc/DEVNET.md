@@ -1,6 +1,8 @@
 # Parcela en Solana Devnet
 
-El programa Anchor de ahorro por metas ya compiló y pasó la prueba de integración en un validador local. El despliegue en Devnet y la conexión con Phantom están pendientes. Los movimientos de la interfaz actual son simulados. Para abrir el prototipo desde Windows, usa la [guía de revisión](GUIA-DE-REVISION.md#abrir-parcela-en-windows).
+El programa Anchor de ahorro por metas está desplegado en Solana Devnet. El RPC confirmó que la cuenta es ejecutable y que el despliegue, la creación de una meta, el aporte de 3 y el retiro de 1 se finalizaron. La bóveda conservó 2 tokens SPL de prueba. [Programa en Explorer](https://explorer.solana.com/address/AuaJN5yYnswdxNh8PBiFf7w9HGU1Uv1mCB7T6f75C7rD?cluster=devnet)
+
+La PWA consulta balances y actividad en Devnet. Desde Windows, abre la app según la [guía de revisión](GUIA-DE-REVISION.md#abrir-parcela-en-windows). Sin wallet, puedes consultar una meta pública. Para crear tu propia meta, habilita Solana Devnet en Phantom, conecta tu cuenta y consigue SOL y USDC de prueba. Cada movimiento requiere una firma y la app muestra su comprobante en Explorer. El nombre del cultivo, su frecuencia y el nombre de la meta se guardan en el navegador. [Faucet de SOL](https://faucet.solana.com/) · [Faucet de USDC](https://faucet.circle.com/)
 
 ## Herramientas
 
@@ -48,3 +50,11 @@ solana-test-validator --bind-address 127.0.0.1 --rpc-port 8898 \
 ```
 
 Con el validador abierto, ejecuta `pnpm.cmd test:program` desde la raíz en PowerShell. La prueba crea sus propias wallets y su propio mint local. Usa el IDL de `target/idl/parcela.json` y comprueba que el saldo de la bóveda coincide después de un aporte y un retiro, incluyendo rechazos por saldo insuficiente, monto cero y firma de otra cuenta.
+
+## Registro público de pruebas
+
+Se preparó `packages/solana-client/prove-devnet.mjs` para registrar la creación de una meta, un aporte de 3 tokens SPL de prueba y un retiro de 1. El script comprueba que el programa exista en Devnet antes de empezar. Guarda firmas, slots, direcciones y saldo final en `doc/evidencia-devnet.json`. Conserva cada transacción firmada antes del envío y consulta la misma firma al reanudar para evitar repetir movimientos confirmados.
+
+La cuenta de despliegue de pruebas recibió 5 SOL del faucet de Devnet el 29 de noviembre de 2026. Se publicó el binario mediante Agave y se ejecutó el cliente de pruebas con un mint SPL propio. La PWA usa por defecto el mint de USDC de prueba de Circle para las metas nuevas. [Firma de despliegue](https://explorer.solana.com/tx/2m2TUHsnimpY8e1DtGQXCV7ZAmouQoEg4oRnKdEZCtmejK94XC5QbbCRTsVa3mt87VdUJvykVuuKKCwX3B1LCy4B?cluster=devnet) · [Evidencia del cliente](evidencia-devnet.json)
+
+La grabación usa Chromium y un adaptador de firma de desarrollo con el mint SPL de prueba de Parcela. El navegador envió las transacciones a Devnet y recuperó un saldo de 2 al recargar. Las tres firmas están finalizadas. La firma con la extensión Phantom instalada y con teléfonos físicos queda para la prueba de dispositivo. [Evidencia de la grabación](evidencia-web-devnet.json)
