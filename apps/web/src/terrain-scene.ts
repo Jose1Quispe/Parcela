@@ -1,116 +1,50 @@
 import * as THREE from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
-import type { Crop } from './goal'
+import { plotCount, plotLabel, type Crop } from './goal'
 
 type WindowBounds = { west: number; east: number; north: number; south: number }
 type Point = [longitude: number, latitude: number]
-
-type Geo = {
-  bounds: WindowBounds & { width: number; height: number }
-  window: WindowBounds
-  rivers: { name: string; segments: Point[][] }[]
-}
+type Geo = { bounds: WindowBounds; window: WindowBounds; rivers: { segments: Point[][] }[] }
+type Plot = { x: number; z: number; width: number; depth: number }
 
 export type FarmState = { crop: Crop; progress: number; dry: boolean }
-
 export type TerrainScene = {
-  setFarm: (state: FarmState) => void
+  setPlots: (states: (FarmState | null)[], selected: number) => void
   zoom: (direction: number) => void
   reset: () => void
   dispose: () => void
 }
 
-const width = 15
+const width = 17
 const depth = 11.8
-const bottom = -0.74
-const plot = { x: 3.75, z: 1.95, width: 4, depth: 3.15 }
-const cameraPosition = new THREE.Vector3(10, 10.8, 15)
+const plots: Plot[] = Array.from({ length: plotCount }, (_, index) => ({
+  x: -2.1 + (index % 3) * 3.57,
+  z: index < 3 ? -2.27 : 2.27,
+  width: 3.19,
+  depth: 3.88,
+}))
 
-function sampleDem(data: DataView, bounds: Geo['bounds'], lon: number, lat: number) {
-  const col = THREE.MathUtils.clamp((lon - bounds.west) / (bounds.east - bounds.west) * bounds.width - 0.5, 0, bounds.width - 1.001)
-  const row = THREE.MathUtils.clamp((bounds.north - lat) / (bounds.north - bounds.south) * bounds.height - 0.5, 0, bounds.height - 1.001)
-  const x = Math.floor(col)
-  const y = Math.floor(row)
-  const value = (i: number, j: number) => data.getUint16((j * bounds.width + i) * 2, true)
-  const north = THREE.MathUtils.lerp(value(x, y), value(x + 1, y), col - x)
-  const south = THREE.MathUtils.lerp(value(x, y + 1), value(x + 1, y + 1), col - x)
-  return (THREE.MathUtils.lerp(north, south, row - y) - 410) * 0.00083
-}
-
-function patch(
-  height: (x: number, z: number) => number,
-  x: number,
-  z: number,
-  w: number,
-  d: number,
-  lift: number,
-  cols: number,
-  rows: number,
-) {
-  const plane = new THREE.PlaneGeometry(w, d, cols, rows)
-  plane.rotateX(-Math.PI / 2)
-  plane.translate(x, 0, z)
-  const positions = plane.attributes.position
-  for (let i = 0; i < positions.count; i++) {
-    positions.setY(i, height(positions.getX(i), positions.getZ(i)) + lift)
-  }
-  plane.computeVertexNormals()
-  return plane
-}
-
-function terrainWalls(height: (x: number, z: number) => number) {
-  const positions: number[] = []
-  const colors: number[] = []
-  const shades = [0x2a291d, 0x342a20, 0x493626, 0x5b432e].map((hex) => new THREE.Color(hex))
-  const corners = [[-width / 2, -depth / 2], [width / 2, -depth / 2], [width / 2, depth / 2], [-width / 2, depth / 2]]
-
-  for (let side = 0; side < 4; side++) {
-    const [x, z] = corners[side]
-    const [endX, endZ] = corners[(side + 1) % 4]
-    for (let i = 0; i < 96; i++) {
-      const a = i / 96
-      const b = (i + 1) / 96
-      const x1 = THREE.MathUtils.lerp(x, endX, a)
-      const x2 = THREE.MathUtils.lerp(x, endX, b)
-      const z1 = THREE.MathUtils.lerp(z, endZ, a)
-      const z2 = THREE.MathUtils.lerp(z, endZ, b)
-      for (let band = 0; band < shades.length; band++) {
-        const low = band / shades.length
-        const high = (band + 1) / shades.length
-        const y1 = height(x1, z1)
-        const y2 = height(x2, z2)
-        const lo1 = THREE.MathUtils.lerp(bottom, y1, low)
-        const hi1 = THREE.MathUtils.lerp(bottom, y1, high)
-        const lo2 = THREE.MathUtils.lerp(bottom, y2, low)
-        const hi2 = THREE.MathUtils.lerp(bottom, y2, high)
-        positions.push(x1, hi1, z1, x2, hi2, z2, x1, lo1, z1, x2, hi2, z2, x2, lo2, z2, x1, lo1, z1)
-        const shade = shades[band]
-        for (let vertex = 0; vertex < 6; vertex++) colors.push(shade.r, shade.g, shade.b)
-      }
-    }
-  }
-  const geometry = new THREE.BufferGeometry()
-  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3))
-  geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3))
-  geometry.computeVertexNormals()
-  return new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 1 }))
+function slab(x: number, z: number, w: number, d: number, thickness: number, y: number, material: THREE.Material) {
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, thickness, d), material)
+  mesh.position.set(x, y, z)
+  return mesh
 }
 
 function addRivers(scene: THREE.Scene, geo: Geo, project: (lon: number, lat: number) => THREE.Vector3) {
-  const water = new THREE.MeshStandardMaterial({ color: 0x73c7af, emissive: 0x2a7768, emissiveIntensity: 0.68, roughness: 0.48 })
+  const water = new THREE.MeshStandardMaterial({ color: 0x79baa8, emissive: 0x39786d, emissiveIntensity: 0.40, roughness: 0.64 })
   let used = false
   for (const river of geo.rivers) {
     for (const segment of river.segments) {
       let run: THREE.Vector3[] = []
-      function draw() {
+      const draw = () => {
         if (run.length < 2) return
         const curve = new THREE.CatmullRomCurve3(run)
-        scene.add(new THREE.Mesh(new THREE.TubeGeometry(curve, run.length * 3, 0.025, 5, false), water))
+        scene.add(new THREE.Mesh(new THREE.TubeGeometry(curve, run.length * 3, 0.032, 5, false), water))
         used = true
       }
       for (const [lon, lat] of segment) {
-        const p = project(lon, lat)
-        if (Math.abs(p.x) <= width / 2 && Math.abs(p.z) <= depth / 2) run.push(p)
+        const point = project(lon, lat)
+        if (Math.abs(point.x) <= width / 2 && Math.abs(point.z) <= depth / 2) run.push(point)
         else {
           draw()
           run = []
@@ -126,21 +60,50 @@ function disposeTree(root: THREE.Object3D) {
   const geometries = new Set<THREE.BufferGeometry>()
   const materials = new Set<THREE.Material>()
   root.traverse((child) => {
-    if (!(child instanceof THREE.Mesh) && !(child instanceof THREE.Line)) return
-    geometries.add(child.geometry)
-    const items = Array.isArray(child.material) ? child.material : [child.material]
-    for (const item of items) materials.add(item)
-    if (child instanceof THREE.InstancedMesh) child.dispose()
+    if (child instanceof THREE.Sprite) {
+      child.material.map?.dispose()
+      materials.add(child.material)
+    }
+    if (child instanceof THREE.Mesh || child instanceof THREE.Line) {
+      geometries.add(child.geometry)
+      const items = Array.isArray(child.material) ? child.material : [child.material]
+      for (const item of items) materials.add(item)
+      if (child instanceof THREE.InstancedMesh) child.dispose()
+    }
   })
   for (const geometry of geometries) geometry.dispose()
   for (const material of materials) material.dispose()
 }
 
-function plantField(height: (x: number, z: number) => number, { crop, progress, dry }: FarmState) {
+function marker(plot: Plot, index: number, selected: boolean) {
+  const label = document.createElement('canvas')
+  label.width = 112
+  label.height = 62
+  const context = label.getContext('2d')!
+  context.beginPath()
+  context.roundRect(2, 2, 108, 58, 14)
+  context.fillStyle = selected ? '#d9ed9b' : '#26372a'
+  context.fill()
+  context.strokeStyle = selected ? '#e2f2ad' : '#8c9d84'
+  context.lineWidth = 2
+  context.stroke()
+  context.fillStyle = selected ? '#172018' : '#e2e7d4'
+  context.font = '700 31px sans-serif'
+  context.textAlign = 'center'
+  context.textBaseline = 'middle'
+  context.fillText(plotLabel(index), 56, 32)
+  const texture = new THREE.CanvasTexture(label)
+  texture.colorSpace = THREE.SRGBColorSpace
+  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: texture, depthTest: false }))
+  sprite.position.set(plot.x - plot.width / 2 + 0.28, 0.43, plot.z + plot.depth / 2 - 0.25)
+  sprite.scale.set(0.88, 0.49, 1)
+  sprite.renderOrder = 10
+  return sprite
+}
+
+function plantField(plot: Plot, { crop, progress, dry }: FarmState) {
   const field = new THREE.Group()
-  const soil = new THREE.MeshStandardMaterial({ color: dry ? 0x94704c : 0x58402c, roughness: 1 })
   const furrow = new THREE.MeshStandardMaterial({ color: dry ? 0xb08b5b : 0x80593a, roughness: 1 })
-  field.add(new THREE.Mesh(patch(height, plot.x, plot.z, plot.width, plot.depth, 0.045, 44, 34), soil))
 
   const rows = crop === 'cacao' ? 5 : 7
   const columns = crop === 'cacao' ? 7 : 9
@@ -165,13 +128,13 @@ function plantField(height: (x: number, z: number) => number, { crop, progress, 
 
   for (let row = 0; row < rows; row++) {
     const z = plot.z - (plot.depth - 0.5) / 2 + (row + 0.5) * rowStep
-    field.add(new THREE.Mesh(patch(height, plot.x, z, plot.width - 0.26, 0.19, 0.066, 40, 2), furrow))
+    field.add(slab(plot.x, z, plot.width - 0.28, 0.18, 0.022, 0.204, furrow))
     for (let column = 0; column < columns; column++, index++) {
       const x = plot.x - (plot.width - 0.54) / 2 + (column + 0.5) * colStep
       const localDry = dry && (row + column) % 3 !== 0
       const seed = (row * 19 + column * 13) % 21 / 21
       const size = growth * (0.87 + seed * 0.24)
-      const y = height(x, z) + 0.065
+      const y = 0.224
       const stem = (crop === 'coffee' ? 0.29 : crop === 'corn' ? 0.52 : 0.63) * size
       dummy.position.set(x, y + stem / 2, z)
       dummy.rotation.set(0, 0, 0)
@@ -209,25 +172,6 @@ function plantField(height: (x: number, z: number) => number, { crop, progress, 
   field.add(stems, leaves)
   if (fruit) field.add(fruit)
 
-  const outline: THREE.Vector3[] = []
-  const left = plot.x - plot.width / 2
-  const right = plot.x + plot.width / 2
-  const top = plot.z - plot.depth / 2
-  const bottom = plot.z + plot.depth / 2
-  const corners = [[left, top], [right, top], [right, bottom], [left, bottom], [left, top]]
-  for (let side = 0; side < 4; side++) {
-    for (let step = 0; step < 20; step++) {
-      const x = THREE.MathUtils.lerp(corners[side][0], corners[side + 1][0], step / 20)
-      const z = THREE.MathUtils.lerp(corners[side][1], corners[side + 1][1], step / 20)
-      outline.push(new THREE.Vector3(x, height(x, z) + 0.104, z))
-    }
-  }
-  outline.push(outline[0])
-  const border = new THREE.Line(new THREE.BufferGeometry().setFromPoints(outline), new THREE.LineDashedMaterial({
-    color: dry ? 0xf0be7b : 0xd7ed9a, dashSize: 0.105, gapSize: 0.06,
-  }))
-  border.computeLineDistances()
-  field.add(border)
   return field
 }
 
@@ -235,21 +179,16 @@ export async function createTerrainScene(
   host: HTMLElement,
   signal: AbortSignal,
   onContextLost: () => void,
+  onSelect: (index: number) => void,
 ): Promise<TerrainScene> {
-  const [geo, relief] = await Promise.all([
-    fetch('/geo/parcela.json', { signal }).then((r) => {
-      if (!r.ok) throw new Error('Mapa no disponible.')
-      return r.json() as Promise<Geo>
-    }),
-    fetch('/geo/relieve.bin', { signal }).then((r) => {
-      if (!r.ok) throw new Error('Relieve no disponible.')
-      return r.arrayBuffer()
-    }),
-  ])
+  const geo = await fetch('/geo/parcela.json', { signal }).then((response) => {
+    if (!response.ok) throw new Error('Mapa no disponible.')
+    return response.json() as Promise<Geo>
+  })
   const texture = await new THREE.TextureLoader().loadAsync('/geo/satelite.jpg')
-  if (signal.aborted || relief.byteLength !== geo.bounds.width * geo.bounds.height * 2) {
+  if (signal.aborted) {
     texture.dispose()
-    throw new Error('Relieve inválido o carga cancelada.')
+    throw new Error('Carga cancelada.')
   }
   let renderer: THREE.WebGLRenderer
   try {
@@ -261,60 +200,68 @@ export async function createTerrainScene(
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.65))
   renderer.outputColorSpace = THREE.SRGBColorSpace
   renderer.toneMapping = THREE.NeutralToneMapping
-  renderer.toneMappingExposure = 1.22
-  renderer.domElement.setAttribute('aria-hidden', 'true')
-  renderer.domElement.addEventListener('webglcontextlost', onContextLost)
-  host.appendChild(renderer.domElement)
+  renderer.toneMappingExposure = 1.12
+  const canvas = renderer.domElement
+  canvas.setAttribute('aria-hidden', 'true')
+  canvas.addEventListener('webglcontextlost', onContextLost)
+  host.appendChild(canvas)
 
-  const data = new DataView(relief)
   const { west, east, north, south } = geo.window
-  const height = (x: number, z: number) => sampleDem(data, geo.bounds,
-    THREE.MathUtils.lerp(west, east, x / width + 0.5),
-    THREE.MathUtils.lerp(north, south, z / depth + 0.5),
-  )
-  const project = (lon: number, lat: number) => {
-    const x = ((lon - west) / (east - west) - 0.5) * width
-    const z = ((north - lat) / (north - south) - 0.5) * depth
-    return new THREE.Vector3(x, height(x, z) + 0.095, z)
-  }
-  const terrain = patch(height, 0, 0, width, depth, 0, 128, 106)
   texture.colorSpace = THREE.SRGBColorSpace
   texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy())
   texture.offset.set((west - geo.bounds.west) / (geo.bounds.east - geo.bounds.west), (south - geo.bounds.south) / (geo.bounds.north - geo.bounds.south))
   texture.repeat.set((east - west) / (geo.bounds.east - geo.bounds.west), (north - south) / (geo.bounds.north - geo.bounds.south))
 
   const scene = new THREE.Scene()
-  scene.add(new THREE.Mesh(terrain, new THREE.MeshStandardMaterial({ map: texture, roughness: 0.94 })))
-  scene.add(terrainWalls(height))
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(width, depth), new THREE.MeshStandardMaterial({ map: texture, color: 0xa6ae92, roughness: 0.95 }))
+  ground.rotateX(-Math.PI / 2)
+  ground.position.y = 0.012
+  scene.add(ground)
+  const strata = [0x283126, 0x413a30, 0x595043]
+  for (let index = 0; index < strata.length; index++) {
+    scene.add(slab(0, 0, width, depth, 0.17, -0.085 - (strata.length - index - 1) * 0.17,
+      new THREE.MeshStandardMaterial({ color: strata[index], roughness: 1 })))
+  }
+  const path = new THREE.MeshStandardMaterial({ color: 0x65664d, roughness: 0.94 })
+  scene.add(slab(1.47, 0, 11.25, 9.43, 0.075, 0.043, path))
+  const edge = new THREE.MeshStandardMaterial({ color: 0x7e7b61, roughness: 0.96 })
+  scene.add(slab(1.47, 0, 11.29, 0.14, 0.019, 0.09, edge))
+  for (const x of [-0.32, 3.25]) scene.add(slab(x, 0, 0.13, 9.48, 0.019, 0.09, edge))
+
+  const project = (lon: number, lat: number) => new THREE.Vector3(
+    ((lon - west) / (east - west) - 0.5) * width, 0.033, ((north - lat) / (north - south) - 0.5) * depth,
+  )
   addRivers(scene, geo, project)
-  scene.add(new THREE.HemisphereLight(0xf6f0d9, 0x71805a, 2.0))
-  const sun = new THREE.DirectionalLight(0xffe2b1, 2.45)
-  sun.position.set(-8, 12, -1)
+  scene.add(new THREE.HemisphereLight(0xf5f5da, 0x607053, 1.75))
+  const sun = new THREE.DirectionalLight(0xffe5b8, 2.1)
+  sun.position.set(-7, 13, -2)
   scene.add(sun)
-  const fill = new THREE.DirectionalLight(0xb3d6c5, 0.75)
-  fill.position.set(8, 3, 7)
+  const fill = new THREE.DirectionalLight(0xb4dbcd, 0.62)
+  fill.position.set(10, 3, 8)
   scene.add(fill)
 
   const camera = new THREE.OrthographicCamera(-11, 11, 7, -7, 0.1, 100)
-  camera.position.copy(cameraPosition)
-  const controls = new OrbitControls(camera, renderer.domElement)
-  renderer.domElement.style.touchAction = 'pan-y'
+  camera.position.set(4.5, 14, 17)
+  const controls = new OrbitControls(camera, canvas)
+  canvas.style.touchAction = 'pan-y'
   controls.enablePan = false
   controls.enableZoom = false
-  controls.minPolarAngle = 0.16
-  controls.maxPolarAngle = 1.40
-  controls.target.set(0.15, 0.04, 0.4)
+  controls.minPolarAngle = 0.28
+  controls.maxPolarAngle = 1.3
+  controls.target.set(0.6, 0, 0.15)
   controls.update()
   controls.saveState()
-  let field: THREE.Group | undefined
 
+  const fields: (THREE.Group | undefined)[] = []
+  const cached: string[] = []
+  const beds: (THREE.Mesh | undefined)[] = []
   const render = () => renderer.render(scene, camera)
   const resize = () => {
     const w = host.clientWidth
     const h = host.clientHeight
     if (!w || !h) return
     const aspect = w / h
-    const horizontal = Math.max(aspect < 1.3 ? 20.6 : 18.2, 12.0 * aspect)
+    const horizontal = Math.max(aspect < 1.3 ? 21.6 : 20.4, 11.9 * aspect)
     const vertical = horizontal / aspect
     camera.left = -horizontal / 2
     camera.right = horizontal / 2
@@ -324,19 +271,55 @@ export async function createTerrainScene(
     renderer.setSize(w, h)
     render()
   }
+
+  const raycaster = new THREE.Raycaster()
+  const pointer = new THREE.Vector2()
+  let down: { id: number; x: number; y: number } | undefined
+  const press = (event: PointerEvent) => { down = { id: event.pointerId, x: event.clientX, y: event.clientY } }
+  const release = (event: PointerEvent) => {
+    const start = down
+    down = undefined
+    if (!start || event.pointerId !== start.id || Math.hypot(start.x - event.clientX, start.y - event.clientY) > 7) return
+    const rect = canvas.getBoundingClientRect()
+    pointer.set((event.clientX - rect.left) / rect.width * 2 - 1, 1 - (event.clientY - rect.top) / rect.height * 2)
+    raycaster.setFromCamera(pointer, camera)
+    const hit = raycaster.intersectObjects(beds.filter((bed): bed is THREE.Mesh => Boolean(bed)))[0]
+    if (hit) onSelect(beds.indexOf(hit.object as THREE.Mesh))
+  }
+  const cancel = () => { down = undefined }
+
+  canvas.addEventListener('pointerdown', press)
+  canvas.addEventListener('pointerup', release)
+  canvas.addEventListener('pointercancel', cancel)
   controls.addEventListener('change', render)
   const observer = new ResizeObserver(resize)
   observer.observe(host)
   resize()
 
   return {
-    setFarm(state) {
-      if (field) {
-        scene.remove(field)
-        disposeTree(field)
+    setPlots(states, selected) {
+      for (const [index, plot] of plots.entries()) {
+        const state = states[index]
+        const active = selected === index
+        const key = JSON.stringify([state, active])
+        if (key === cached[index]) continue
+        cached[index] = key
+        const previous = fields[index]
+        if (previous) {
+          scene.remove(previous)
+          disposeTree(previous)
+        }
+        const field = state ? plantField(plot, state) : new THREE.Group()
+        const borderColor = active ? 0xc6e58d : 0x6b7959
+        field.add(slab(plot.x, plot.z, plot.width + 0.13, plot.depth + 0.13, 0.067, 0.142,
+          new THREE.MeshStandardMaterial({ color: borderColor, emissive: active ? 0x597843 : 0x000000, emissiveIntensity: 0.32 })))
+        const bed = slab(plot.x, plot.z, plot.width, plot.depth, 0.05, 0.163,
+          new THREE.MeshStandardMaterial({ color: state?.dry ? 0x88694b : state ? 0x564533 : 0x4f553c, roughness: 1 }))
+        field.add(bed, marker(plot, index, active))
+        fields[index] = field
+        beds[index] = bed
+        scene.add(field)
       }
-      field = plantField(height, state)
-      scene.add(field)
       render()
     },
     zoom(direction) {
@@ -344,15 +327,15 @@ export async function createTerrainScene(
       camera.updateProjectionMatrix()
       render()
     },
-    reset() {
-      controls.reset()
-      render()
-    },
+    reset() { controls.reset(); render() },
     dispose() {
       observer.disconnect()
       controls.dispose()
-      renderer.domElement.removeEventListener('webglcontextlost', onContextLost)
-      renderer.domElement.remove()
+      canvas.removeEventListener('pointerdown', press)
+      canvas.removeEventListener('pointerup', release)
+      canvas.removeEventListener('pointercancel', cancel)
+      canvas.removeEventListener('webglcontextlost', onContextLost)
+      canvas.remove()
       disposeTree(scene)
       texture.dispose()
       renderer.dispose()
