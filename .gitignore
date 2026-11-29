@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.pnpm-store/
+.vite/
+coverage/
+*.tsbuildinfo
+*.log
+.env
+.env.*
+!.env.example
+target/
+.anchor/
+*-keypair.json
+.DS_Store
+Thumbs.db
