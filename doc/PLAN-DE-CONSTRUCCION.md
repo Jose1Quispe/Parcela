@@ -1,108 +1,55 @@
 # Parcela — Plan de construcción local
 
-**Punto de partida.** El monorepo contiene el informe, una plantilla React con TypeScript y Vite, y espacio para el cliente de Solana y el programa Anchor. Git guarda el historial en la carpeta local. La primera entrega funcional será una meta de ahorro que se puede probar en el navegador. A partir de ese recorrido se probarán la instalación en el celular, los movimientos en Devnet y la escena 3D.
+**Actualizado el 29 de noviembre de 2026.** El desarrollo usa un único repositorio Git local. La [guía de revisión](GUIA-DE-REVISION.md) reúne el arranque en Windows, la bitácora y un recorrido para probar la versión actual.
 
-## Qué se necesita antes de empezar
+## Estado por fase
 
-| Componente | Qué preparar | Cuándo se necesita |
+| Fase | Estado | Resultado |
 | --- | --- | --- |
-| Git, Node.js y pnpm en Windows | Ya están disponibles. La plantilla usa Node.js 24 y pnpm 10 | Desde ahora |
-| Editor y navegador | Usar el editor habitual y Chrome o Edge para desarrollar. Tener un Android y un iPhone disponibles antes de cerrar la prueba móvil | Desde ahora para navegador. Para el dispositivo real, desde la fase PWA |
-| Ubuntu en WSL2 | La distribución ya está instalada. Abrirla para preparar el entorno de Rust | Antes del primer programa |
-| Herramientas de Solana | Ubuntu ya reconoce rustup, Rust y Cargo. Queda instalar Solana CLI de Agave, AVM y Anchor CLI, y verificar las herramientas de compilación que pide Anchor | Fase de programa y wallet |
-| Wallets de prueba | Preparar una wallet de CLI para el programa y otra wallet compatible para ensayar como usuario. Fondearlas con SOL de Devnet y obtener USDC de prueba para los aportes | Fase de programa y wallet |
-| HTTPS para probar en el teléfono | Preparar una URL de prueba con certificado confiable para el dispositivo. El código y Git pueden seguir en la carpeta local | Fase PWA |
-| Material visual | Definir formas, colores y etapas de los tres cultivos. Preparar modelos propios o con licencia para la escena 3D | Fase de cultivos |
+| 0. Monorepo | Lista | Vite, React y TypeScript con pnpm workspaces. Git conserva las versiones en la carpeta de Parcela |
+| 1. Ahorro en el navegador | Lista para revisión | Seis lotes con meta, saldo, frecuencia, cultivo y actividad independientes. Aportes y retiros simulados, con datos persistentes en el navegador |
+| 2. PWA | Compilada y probada en Chromium | Manifiesto, iconos y precaché. La app volvió a abrir sin conexión. Falta comprobar la instalación en Android y iPhone físicos |
+| 3. Programa y wallet | Programa local verificado. Integración pendiente | Agave y Anchor instalados en WSL2. La prueba en un validador local confirmó la bóveda y los retiros de su dueño. El despliegue y la conexión de Phantom se harán en Devnet |
+| 4. Cultivos y escena | Lista para revisión | Three.js dibuja los lotes planos con la textura y los ríos de Quri-Ñawi. Café, maíz y cacao crecen según el saldo y muestran cuidado según el ritmo de aportes |
+| 5. Emprendimientos | Simulador listo para revisión | Tres negocios ficticios con cifras en bolivianos y comparación de escenarios. El módulo de financiamiento se evaluará después de recibir comentarios |
+| 6. Piloto | Pendiente | Recoger comentarios de uso. Antes de ensayar con fondos de prueba en la web, conectar el programa, la wallet y el estado confirmado de Solana |
 
-Usa Node y pnpm de Windows para la app web y Ubuntu para Rust, Agave y Anchor. Desde Ubuntu se puede entrar a la misma carpeta mediante su ruta bajo `/mnt/c/`. Mantén un solo checkout. Usa las dependencias de Node desde el sistema donde las instalaste, porque Vite tiene binarios distintos para Windows y Linux. [Instalación de WSL](https://learn.microsoft.com/en-us/windows/wsl/install) · [Instalación oficial de Anchor](https://www.anchor-lang.com/docs/installation)
+## Entorno y dependencias
 
-## Primer arranque
+| Uso | Entorno | Estado |
+| --- | --- | --- |
+| Ver la web y navegar por el prototipo | Windows, Edge y PowerShell | Node.js 24.22.1, pnpm 10.33.0 y dependencias instaladas. El comando de arranque es `pnpm.cmd dev` |
+| Compilar la PWA y probar la caché | Windows y PowerShell | `pnpm.cmd build` y `pnpm.cmd preview` |
+| Compilar el programa | Ubuntu en WSL2 | Agave 4.1.2, AVM y Anchor 1.2.2 instalados. El programa y su IDL se generaron con `anchor build` |
+| Reproducir la prueba de transferencias | Validador en Ubuntu, prueba de Node en Windows | Pasó con wallets y mint generados para la prueba local |
+| Firmar y verificar en Devnet | Wallet de despliegue dedicada, Phantom de prueba, RPC y mint de prueba | Pendiente de fondeo de prueba, despliegue e integración |
+| Instalar en teléfono físico | Origen HTTPS y teléfono de prueba | Pendiente de preparar el acceso y comprobar la instalación. El código puede seguir en Git local |
 
-Abre PowerShell en la carpeta raíz de Parcela:
-
-```powershell
-git status --short --branch
-git log --oneline
-pnpm.cmd install --frozen-lockfile --store-dir .pnpm-store
-pnpm.cmd dev
-```
-
-Vite imprime la URL local. Para comprobar los tipos y generar el sitio estático, ejecuta `pnpm.cmd check` y `pnpm.cmd build`. Para ver la compilación en el navegador, usa `pnpm.cmd preview`. El archivo `pnpm-lock.yaml` fija las dependencias de las reinstalaciones y Git conserva el historial de sus cambios.
-
-Para preparar la fase Anchor, abre Ubuntu con `wsl -d Ubuntu`. Sigue esta secuencia:
-
-1. Revisa los paquetes de compilación de Linux de la guía de Anchor y completa los que falten. Rust ya está disponible en Ubuntu.
-2. Instala AVM con el procedimiento oficial de Anchor. Selecciona una versión estable de Anchor CLI y la versión de Agave que recomienda. Usa AVM para resolver esa combinación o instala esa versión de Agave con su guía oficial. [Anchor y AVM](https://www.anchor-lang.com/docs/references/avm) · [Solana CLI de Agave](https://docs.anza.xyz/cli/install)
-3. Verifica las herramientas con los comandos de abajo. Al crear el programa, registra las versiones de CLI, crates y cliente que compilaron.
-4. Crea una wallet de pruebas de CLI fuera de la carpeta del proyecto y prepara la wallet del usuario. Se usan para funciones distintas. La primera paga el despliegue y la segunda firma aportes y retiros.
-
-```bash
-rustc --version
-cargo --version
-solana --version
-avm --version
-anchor --version
-```
-
-Prueba primero contra un validador local. En Devnet, comprueba que el RPC, el programa, el mint y las wallets apunten a la misma red. La app y el README mostrarán el cluster y las direcciones públicas. Las claves de la CLI y de la wallet se guardan fuera del repositorio. [Configuración de Anchor](https://www.anchor-lang.com/docs/references/anchor-toml) · [SOL de Devnet](https://solana.com/developers/cookbook/development/airdrops-and-faucets) · [USDC de prueba](https://faucet.circle.com/)
-
-## Construcción fase por fase
-
-### Fase 0 Monorepo y plantilla web
-
-Levantar React, TypeScript y Vite desde la raíz. Confirmar que compila y que `git log` muestra la primera versión. Guardar el informe y este plan junto al código para que cualquier cambio de producto pueda quedar en un commit local.
-
-### Fase 1 Una meta con datos de ejemplo
-
-Crear la pantalla para elegir un objetivo, el monto y la frecuencia de aporte. Mostrar saldo, monto restante, cafetal y actividad. Separar las reglas de avance de la escena para que el mismo modelo visual reciba luego valores de Devnet. La fase termina cuando otra persona puede crear una meta y entender qué cambia al simular un aporte o retiro. La pantalla debe identificar los datos simulados.
-
-### Fase 2 PWA en el celular
-
-Añadir un manifiesto, iconos adecuados, modo de apertura independiente y un *service worker* con `vite-plugin-pwa`. La caché sirve la interfaz y los recursos de la escena. Si se muestra un saldo anterior sin conexión, debe llevar la hora de la última lectura y un aviso visible. Las firmas y movimientos requieren conexión y se comprueban contra la red. La instalación se verifica en Chrome de Android y con «Añadir a pantalla de inicio» en iPhone. [Instalabilidad de una PWA](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Making_PWAs_installable) · [Vite PWA](https://vite-pwa-org.netlify.app/guide/)
-
-`localhost` sirve para probar en la computadora. Una dirección IP de la red local por HTTP puede servir para revisar el diseño desde el celular. Para probar la instalación y el *service worker* en el teléfono, prepara un origen HTTPS confiable. La web compilada se puede servir desde un equipo propio por HTTPS y el repositorio sigue siendo local.
+Usa Node y pnpm de Windows para la app y Ubuntu para Anchor y el validador. Desde Ubuntu se puede entrar a las mismas fuentes bajo `/mnt/c/`. Para Vite, conserva las dependencias de Node en el sistema donde las instalaste, ya que incluye binarios específicos de cada plataforma. [Guía de revisión](GUIA-DE-REVISION.md#abrir-parcela-en-windows) · [Prueba local del programa](DEVNET.md#compilación-y-prueba-local)
 
 ### Fase 3 Programa y wallet
 
-Crear el workspace Anchor en la raíz. Probar `initialize_goal`, `deposit` y `withdraw` con un mint de prueba en local. Después, desplegar en Devnet y conectar la app mediante `packages/solana-client`. La fase termina cuando una cuenta puede aportar, recargar, comprobar el saldo y retirar a su wallet, con ambas firmas disponibles en Explorer. Otra cuenta debe quedar impedida de retirar esos fondos. [Arquitectura del prototipo](INFORME-DEL-PROYECTO.md#arquitectura-y-datos)
-
-Probar la firma en móvil por separado de la instalación. Phantom ofrece conexión a través de su navegador integrado en el teléfono. Android también tiene la ruta de Mobile Wallet Adapter con wallets compatibles. Antes de ofrecer «Aportar desde la PWA instalada» en iPhone o Android, verificar que el flujo pueda iniciar la firma, volver a la app y recuperar el estado de la transacción. Cuando el acceso directo no esté disponible, la experiencia puede indicar cómo abrir Parcela desde la wallet compatible. [Conexión móvil de Phantom](https://help.phantom.com/articles/connect-your-phantom-wallet-to-apps-29995498642195) · [Mobile Wallet Adapter para web](https://github.com/solana-mobile/solana-mobile-doc-site/blob/main/docs/mobile-wallet-adapter/web-installation.md)
-
-### Fase 4 Cultivos y escena 3D
-
-Agregar la elección de **café, maíz o cacao** al crear la meta. Hacer primero el café en 3D como referencia y sumar los otros dos después de probar la escena en un teléfono. El saldo y las acciones de la app quedan en controles HTML. La escena consume los mismos estados de ahorro y cuidado en los tres cultivos.
-
-La implementación importa Three.js bajo demanda y reutiliza la textura satelital y los ríos de Quri-Ñawi en una superficie plana. La cámara ortográfica conserva la vista de maqueta. Hay seis lotes, cada uno con su propia meta y estado de cultivo, y los tres cultivos se construyen con geometrías instanciadas. La vista satelital y los controles de lote siguen disponibles en dispositivos sin WebGL.
-
-### Fase 5 Revisión y piloto
-
-Probar la app desde navegador y en modo instalado. Verificar depósito, retiro, recuperación tras recarga, red equivocada, falta de conexión y reanudación del cultivo. Invitar a un grupo pequeño a probar la escena y una barra de avance con el mismo flujo de aportes para observar cuál facilita volver. Los ensayos de esta fase usan Devnet.
+1. Preparar SOL de prueba para la cuenta de despliegue y para las comisiones de la wallet de prueba. Obtener el token SPL de prueba que se usará en el recorrido.
+2. Desplegar el programa en Devnet. Comprobar el Program ID y la red en Explorer antes de configurar la interfaz.
+3. Implementar la conexión con Phantom, lectura de la bóveda, firma y estados de operación. Mostrar la red, el activo de prueba y los enlaces a Explorer.
+4. Verificar creación de meta, aporte, retiro, saldo tras recargar, cambio de wallet y confirmaciones fallidas o tardías. El saldo confirmado debe coincidir con la bóveda.
+5. Probar por separado la instalación de la PWA y la firma en teléfonos físicos. Phantom puede abrir la web desde su navegador integrado. Android tiene también una ruta con Mobile Wallet Adapter si la wallet es compatible. [Devnet y cuentas de prueba](DEVNET.md) · [Conexión móvil de Phantom](https://help.phantom.com/articles/connect-your-phantom-wallet-to-apps-29995498642195) · [Mobile Wallet Adapter para web](https://github.com/solana-mobile/solana-mobile-doc-site/blob/main/docs/mobile-wallet-adapter/web-installation.md)
 
 ## Cómo crecen y se cuidan los cultivos
 
-El aspecto de cada parcela se calcula con **dos estados independientes**. Madurez representa cuánto dinero hay apartado. Cuidado representa el ritmo que la persona decidió seguir.
+La **madurez** y el **cuidado** se calculan de forma independiente. En el prototipo, se aplican a los movimientos simulados de cada lote.
 
-| Estado | De dónde sale | Qué cambia |
+| Estado | Regla que usa la app | Efecto |
 | --- | --- | --- |
-| Madurez | Saldo confirmado dividido entre el total de la meta | Semilla, brote, desarrollo o cosecha. Los umbrales son 25 %, 50 % y 100 %. El retiro actualiza la etapa si el saldo cruza un umbral |
-| Cuidado | Tiempo desde el último aporte propio confirmado, según la frecuencia elegida | Saludable dentro del plazo. Si pasa la fecha más un margen de tres días, aparece suelo seco y una parte de las hojas se inclina. Un nuevo aporte confirmado recupera el aspecto saludable |
+| Madurez | Dividir el saldo simulado entre el objetivo. Los umbrales son 25 %, 50 % y 100 % | El cultivo pasa por semilla, brote, desarrollo y cosecha. Si un retiro cruza un umbral, cambia de etapa |
+| Ritmo | Contar desde el último aporte simulado según la frecuencia semanal, quincenal o mensual. Hay un margen de tres días | El atraso seca el suelo y cambia parte de las hojas. El botón **Simular atraso** permite verlo de inmediato. Un nuevo aporte actualiza el saldo y recupera el aspecto saludable |
 
-La frecuencia puede ser semanal, quincenal o mensual. El conteo empieza con el primer aporte confirmado. El calendario se muestra con la zona horaria del dispositivo. Si el usuario pausa la meta, la escena conserva su etapa y muestra «Meta en pausa» con un aspecto neutro. Al retomar o cambiar la frecuencia, se calcula la siguiente fecha a partir de ese cambio. Si falta información actual para determinar el cuidado, la app conserva el último estado conocido y muestra cuándo se actualizó. El estado de cuidado modifica la escena y la indicación de ritmo. El saldo continúa dependiendo de los movimientos confirmados.
+Los controles de pausa, cambio de frecuencia de una meta existente y ocultación del cuidado son mejoras para evaluar. En la versión conectada, el saldo y la fecha de aporte deberán reflejar operaciones confirmadas.
 
-| Cultivo | Qué se reconoce al crecer | Señal visual de cuidado pendiente |
-| --- | --- | --- |
-| Café | Arbusto bajo, flores blancas y cerezas rojas | Hojas más caídas y suelo seco entre los arbustos |
-| Maíz | Tallos que ganan altura y luego muestran mazorcas | Algunas hojas se curvan y pierden intensidad |
-| Cacao | Árbol joven, copa amplia y mazorcas en el tronco | Puntas de hojas caídas y tierra más clara |
+## Criterios para el próximo piloto
 
-**Ejemplo.** Una persona elige café y un aporte semanal. Al alcanzar el 30 % ve brotes. Si se salta un aporte y pasa el margen, una parte de las hojas se inclina. El 30 % sigue visible. Cuando hace un nuevo aporte confirmado, el aspecto se recupera y la madurez se calcula con el saldo actualizado. Si decide desactivar el cuidado visual, la parcela sigue mostrando el avance de la meta.
-
-Las pruebas del calendario tienen que cubrir el primer aporte, el día exacto del umbral, una pausa, la reanudación, un cambio de frecuencia, un retiro y una recarga sin conexión. El piloto debe comprobar si el cambio visual anima a volver o genera presión. El usuario puede ocultarlo desde los ajustes.
-
-## Cuándo está lista la primera versión
-
-- La persona puede abrir Parcela desde un navegador y desde el icono instalado en un teléfono de prueba.
-- Puede seleccionar un cultivo, crear una meta y entender saldo, monto faltante y etapa tanto con la escena 3D como con la vista estática.
-- Al aportar o retirar en Devnet, la interfaz actualiza el saldo después de la confirmación y ofrece un enlace verificable.
-- Puede entender qué hacer si el teléfono pierde conexión o si debe abrir una wallet compatible para firmar.
-- La bitácora local conserva los cambios de cada fase. Si se decide postular a una convocatoria, se revisan por separado sus requisitos de publicación, código abierto y demo. [FAQ de Dev3pack](https://hack.dev3pack.xyz/faq)
+- Una persona puede crear una meta y entender su avance con la maqueta o con la vista satelital de respaldo.
+- La app muestra los movimientos de Devnet, actualiza el saldo tras la confirmación y abre ambas firmas en Explorer.
+- El instalable se comprueba en Android y iPhone con HTTPS. La experiencia indica qué hacer sin red o cuando la firma requiere abrir una wallet compatible.
+- Se observa si el cultivo anima a completar un segundo aporte. Se recoge también si el efecto de atraso resulta útil o genera presión.
+- Las fichas de Emprendimientos se prueban como simulador. Si se valida un flujo de financiamiento, se definen sus reglas de vencimiento, devolución y reparto. [Modelo y supuestos de Emprendimientos](EMPRENDIMIENTOS.md)
