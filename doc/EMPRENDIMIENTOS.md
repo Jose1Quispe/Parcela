@@ -1,6 +1,6 @@
 # Emprendimientos en Parcela
 
-La sección explora cómo una persona podría comparar maneras de financiar pequeños negocios bolivianos. La primera versión usa tres negocios ficticios, metas de Bs 1.000, Bs 2.000 y Bs 3.000 y supuestos ilustrativos de ventas, costos y porcentaje del excedente destinado a devolver los aportes. Cada escenario usa el mismo plazo de la ficha. El cálculo usa bolivianos y opera por separado de las metas de ahorro y de sus saldos de prueba.
+La sección **Emprendimientos** ya se puede revisar desde Windows. Incluye Yungas Tostado (Bs 1.000), Huerta del Valle (Bs 2.000) y Taller Ayni (Bs 3.000). Son negocios ficticios con supuestos ilustrativos de ventas, costos y porcentaje del excedente destinado a devolver aportes. Cada escenario usa el mismo plazo de su ficha. El cálculo usa bolivianos y opera por separado de las metas de ahorro y de sus saldos de prueba. [Recorrido de revisión](GUIA-DE-REVISION.md#qué-revisar-en-la-app)
 
 ## Cálculo
 
