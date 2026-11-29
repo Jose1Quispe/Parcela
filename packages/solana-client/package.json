@@ -2,5 +2,13 @@
   "name": "@parcela/solana-client",
   "private": true,
   "type": "module",
-  "description": "Cliente compartido para el programa de Parcela en Solana"
+  "description": "Cliente compartido para el programa de Parcela en Solana",
+  "scripts": {
+    "test:vault": "node --test test-vault.mjs"
+  },
+  "dependencies": {
+    "@anchor-lang/core": "1.2.2",
+    "@solana/spl-token": "^0.4.15",
+    "@solana/web3.js": "^1.99.0"
+  }
 }
