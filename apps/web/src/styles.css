@@ -76,6 +76,13 @@ button, a { -webkit-tap-highlight-color: transparent; }
 
 .wordmark-mark i:last-child { grid-column: 2; }
 .header-controls { display: flex; align-items: center; gap: 12px; }
+.app-nav { display: flex; align-items: center; gap: 6px; }
+.app-nav button {
+  min-height: 42px; border: 1px solid transparent; border-radius: 8px; padding: 0 12px;
+  background: transparent; color: var(--muted); font-size: 13px; font-weight: 670;
+}
+.app-nav button:hover { color: var(--text); }
+.app-nav button[aria-pressed='true'] { background: #253326; color: var(--accent); border-color: #3d513a; }
 .demo-badge {
   display: inline-flex;
   align-items: center;
@@ -128,7 +135,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
     url('/geo/satelite.jpg') 44% 65% / cover;
 }
 
-.terrain-canvas { position: absolute; inset: 51px 0 35px; z-index: 0; }
+.terrain-canvas { position: absolute; inset: 59px 0 111px; z-index: 0; }
 .terrain-canvas canvas { display: block; width: 100%; height: 100%; cursor: grab; }
 .terrain-canvas canvas:active { cursor: grabbing; }
 .terrain-header, .terrain-footer {
@@ -143,7 +150,8 @@ button, a { -webkit-tap-highlight-color: transparent; }
 }
 
 .terrain-header { top: 24px; }
-.terrain-footer { bottom: 22px; align-items: end; }
+.terrain-footer { bottom: 19px; display: grid; justify-content: stretch; gap: 9px; }
+.map-footer-row { display: flex; align-items: end; justify-content: space-between; gap: 7px; }
 .eyebrow { font-size: 10px; font-weight: 760; color: #bfceaf; letter-spacing: 0.14em; text-transform: uppercase; }
 .terrain-header h2 {
   font: 400 clamp(30px, 3.3vw, 51px)/1.04 Georgia, serif;
@@ -188,6 +196,17 @@ button, a { -webkit-tap-highlight-color: transparent; }
   font-size: 20px;
   line-height: 1;
 }
+.plot-tabs { width: min(100%, 560px); display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; pointer-events: auto; }
+.plot-tabs button {
+  min-height: 45px; display: flex; align-items: center; justify-content: center; gap: 8px;
+  border: 1px solid #536756; border-radius: 8px; padding: 4px 6px; color: #d9e0d0; background: #203129;
+}
+.plot-tabs button:hover { background: #324137; }
+.plot-tabs button[aria-pressed='true'] { border-color: #a3ba75; background: #364730; color: var(--accent); }
+.plot-tabs strong { font-size: 12px; }
+.plot-tabs span { font-size: 11px; }
+.empty-plot p { color: var(--muted); font-size: 14px; line-height: 1.55; margin: 0 0 20px; }
+.empty-plot .primary { width: 100%; }
 
 .summary { padding: 24px; border: 1px solid var(--border); border-radius: 18px; background: var(--surface); min-width: 0; }
 .goal-heading h1 {
@@ -301,6 +320,70 @@ progress::-moz-progress-bar { background: var(--accent); border-radius: 999px; }
 .form-error { color: #ffbdac; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
+.ventures { max-width: 1280px; margin: 0 auto; padding: 30px 0 44px; }
+.venture-intro { padding: 2px 0 24px; }
+.venture-intro h1 {
+  font: 400 clamp(36px, 6vw, 66px)/1.01 Georgia, serif;
+  letter-spacing: -0.058em;
+  margin: 8px 0 9px;
+}
+.venture-intro p, .venture-description p { color: var(--muted); font-size: 14px; line-height: 1.57; margin: 0; }
+.venture-layout { display: grid; grid-template-columns: minmax(260px, 0.75fr) minmax(0, 1.5fr); gap: 24px; align-items: start; }
+.venture-list { display: grid; gap: 9px; }
+.venture-choice {
+  display: grid; grid-template-columns: 54px minmax(0, 1fr) auto; gap: 12px; align-items: center;
+  min-height: 84px; border: 1px solid var(--border); border-radius: 13px; padding: 12px;
+  color: var(--text); background: #1c2820; text-align: left;
+}
+.venture-choice:hover { background: #26342a; }
+.venture-choice[aria-pressed='true'] { border-color: #8ba475; background: #283728; }
+.venture-choice strong, .venture-choice small { display: block; }
+.venture-choice strong { font-size: 14px; }
+.venture-choice small { font-size: 11px; color: var(--muted); margin-top: 4px; }
+.venture-goal { text-align: right; white-space: nowrap; }
+.venture-mark {
+  position: relative; width: 49px; aspect-ratio: 1; overflow: hidden;
+  border: 1px solid #ffffff29; border-radius: 10px; display: block;
+}
+.venture-mark i { position: absolute; display: block; }
+.venture-mark.tostado { background: #654332; }
+.tostado i:first-child { width: 23px; height: 31px; left: 12px; top: 8px; background: #efbd8b; border-radius: 56% 44% 51% 48%; transform: rotate(32deg); }
+.tostado i:nth-child(2) { width: 14px; height: 25px; border-left: 3px solid #654332; border-radius: 55%; top: 11px; left: 22px; transform: rotate(26deg); }
+.venture-mark.huerta { background: #39573c; }
+.huerta i { width: 16px; height: 24px; background: #c7e092; border-radius: 70% 0 66% 0; }
+.huerta i:first-child { left: 12px; top: 12px; transform: rotate(-47deg); }
+.huerta i:nth-child(2) { left: 19px; top: 9px; transform: rotate(24deg); }
+.venture-mark.taller { background: #735744; }
+.taller i { width: 12px; height: 25px; top: 11px; background: #ead2a2; border-radius: 2px; transform: rotate(27deg); }
+.taller i:first-child { left: 12px; }
+.taller i:nth-child(2) { left: 24px; top: 12px; transform: rotate(-22deg); }
+.venture-detail { min-width: 0; border: 1px solid var(--border); border-radius: 16px; overflow: hidden; background: var(--surface); }
+.venture-description { padding: 22px 25px 20px; background: #253126; }
+.venture-description h2 { font: 400 clamp(28px, 4vw, 42px)/1.04 Georgia, serif; letter-spacing: -0.039em; margin: 6px 0 11px; }
+.venture-description p + p { margin-top: 9px; }
+.venture-description p strong { color: #e4e9d8; font-weight: 650; margin-right: 4px; }
+.venture-simulator { padding: 21px 25px; }
+.sim-inputs { display: grid; grid-template-columns: minmax(130px, 0.6fr) minmax(0, 1.3fr); gap: 14px; align-items: end; }
+.sim-inputs label, .sim-inputs fieldset { display: grid; min-width: 0; border: 0; padding: 0; margin: 0; gap: 6px; color: #d7e3d0; font-size: 12px; }
+.sim-inputs legend { padding: 0; margin-bottom: 6px; }
+.sim-inputs input { width: 100%; min-height: 44px; border: 1px solid #586957; border-radius: 7px; background: #111b15; color: var(--text); padding: 7px 10px; font-size: 16px; }
+.sim-inputs input[aria-invalid='true'] { border-color: #db9a88; }
+.venture-simulator > .form-error { margin-top: 7px; }
+.scenarios { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+.scenarios button { min-height: 44px; padding: 3px 5px; color: var(--text); border: 1px solid var(--border); border-radius: 7px; background: transparent; font-size: 12px; }
+.scenarios button:hover { background: #27392a; }
+.scenarios button[aria-pressed='true'] { border-color: #8ba475; color: var(--accent); background: #334230; }
+.business-figures { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 18px 0; }
+.business-figures div { padding: 9px 0 0; border-top: 1px solid var(--border); }
+.business-figures dt, .venture-outcome span, .venture-outcome small { display: block; font-size: 12px; color: var(--muted); }
+.business-figures dd { margin: 5px 0 0; font-size: 19px; font-weight: 680; }
+.venture-outcome { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; background: #293a2a; border: 1px solid #4e6448; border-radius: 10px; padding: 14px; }
+.venture-outcome strong { display: block; margin-top: 6px; font-size: clamp(21px, 3vw, 34px); letter-spacing: -0.05em; overflow-wrap: anywhere; }
+.venture-outcome small { margin-top: 4px; }
+.venture-outcome .gain strong { color: var(--accent); }
+.venture-outcome .loss strong { color: #ffbc9f; }
+.venture-method { color: var(--muted); font-size: 12px; line-height: 1.5; margin: 12px 0 0; }
+
 @media (max-width: 1100px) {
   .shell { width: calc(100% - 40px); }
   .workspace { grid-template-columns: minmax(0, 1fr) minmax(287px, 315px); gap: 14px; }
@@ -315,22 +398,36 @@ progress::-moz-progress-bar { background: var(--accent); border-radius: 999px; }
 
 @media (max-width: 760px) {
   .shell { width: calc(100% - 24px); }
-  .site-header { min-height: 67px; gap: 8px; }
+  .site-header { min-height: 67px; gap: 5px 8px; flex-wrap: wrap; padding-block: 8px 10px; }
+  .app-nav { order: 3; width: 100%; }
+  .app-nav button { min-height: 40px; }
   .header-controls { gap: 8px; }
   .wordmark { font-size: 25px; gap: 7px; }
   .wordmark-mark { width: 28px; height: 28px; }
   .demo-badge { padding: 5px 7px; font-size: 11px; gap: 4px; }
   .new-goal { padding-inline: 9px; font-size: 12px; }
   .workspace { gap: 12px; }
-  .terrain { height: clamp(322px, 93vw, 480px); min-height: 0; }
+  .terrain { height: clamp(363px, 102vw, 525px); min-height: 0; }
   .terrain-header { top: 15px; }
   .terrain-footer { bottom: 13px; }
   .terrain-header, .terrain-footer { inset-inline: 13px; }
-  .terrain-canvas { inset: 54px 0 29px; }
+  .terrain-canvas { inset: 54px 0 108px; }
   .summary { padding: 17px; }
   .goal-heading h1 { font-size: 33px; margin-bottom: 13px; }
   .balance p { margin-bottom: 10px; }
   .map-controls { gap: 4px; }
   .map-caption { min-height: 44px; padding: 6px 9px; }
+  .plot-tabs { gap: 3px; }
+  .plot-tabs button { flex-direction: column; gap: 2px; }
+  .plot-tabs span { font-size: 10px; }
   .site-footer { font-size: 10px; gap: 5px 8px; }
+  .ventures { padding-top: 15px; }
+  .venture-layout { grid-template-columns: 1fr; gap: 14px; }
+  .venture-choice { min-height: 68px; grid-template-columns: 43px minmax(0, 1fr) auto; }
+  .venture-mark { width: 42px; }
+  .venture-description, .venture-simulator { padding: 17px; }
+}
+
+@media (max-width: 395px) {
+  .sim-inputs { grid-template-columns: 1fr; gap: 10px; }
 }
