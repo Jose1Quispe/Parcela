@@ -1,6 +1,6 @@
 # Parcela en Solana Devnet
 
-La interfaz registra aportes y retiros simulados en el navegador. El repositorio ya incluye el programa Anchor de ahorro por metas. La integración de la interfaz podrá leer su saldo y mover tokens de prueba entre una wallet de usuario y la bóveda de una meta.
+El programa Anchor de ahorro por metas ya compiló y pasó la prueba de integración en un validador local. El despliegue en Devnet y la conexión con Phantom están pendientes. Los movimientos de la interfaz actual son simulados. Para abrir el prototipo desde Windows, usa la [guía de revisión](GUIA-DE-REVISION.md#abrir-parcela-en-windows).
 
 ## Herramientas
 
@@ -26,9 +26,9 @@ La wallet de despliegue y el keypair del programa se conservan localmente, fuera
 
 ## De cero a una transacción comprobable
 
-1. **Preparar Ubuntu.** Instalar las herramientas desde las guías oficiales y verificar `solana --version`, `avm --version` y `anchor --version`. Mantener la versión de Anchor CLI alineada con las dependencias del programa.
-2. **Compilar el workspace.** El programa está en `programs/parcela` y sus archivos Cargo y Anchor están en la raíz de Parcela. La configuración `Anchor.toml` empieza en local. `anchor build` prepara el binario y el IDL para la prueba.
-3. **Escribir las reglas.** `initialize_goal` crea la meta y prepara su bóveda. `deposit` recibe tokens del dueño. `withdraw` comprueba la firma, el saldo y el destino antes de devolver los tokens. Las pruebas locales deben cubrir el caso exitoso y el intento de retiro desde una segunda cuenta.
+1. **Entorno preparado.** Se instalaron Agave, AVM y Anchor CLI. Puedes confirmar las versiones con `solana --version`, `avm --version` y `anchor --version`.
+2. **Compilación verificada.** El programa está en `programs/parcela` y sus archivos Cargo y Anchor están en la raíz de Parcela. `anchor build` generó el binario y el IDL. `Anchor.toml` apunta a local por defecto.
+3. **Reglas probadas en local.** `initialize_goal` creó la meta y su bóveda, `deposit` recibió tokens, y `withdraw` los devolvió a la cuenta del dueño. La prueba rechazó el retiro firmado por otra wallet, el retiro por encima del saldo y el aporte de cero.
 4. **Fondear las cuentas en Devnet.** Solicitar SOL de prueba a un faucet web oficial con las direcciones públicas. El pagador necesita SOL para desplegar y el usuario necesita SOL para comisiones. Solicitar además USDC de prueba de Circle en la red **Solana Devnet** para la wallet que ensaya los aportes. El RPC público ya no procesa el comando `solana airdrop`. En un validador local se puede usar `solana airdrop` y crear un mint de prueba para las pruebas. [Faucet de Solana](https://faucet.solana.com/) · [Guía de faucets](https://solana.com/developers/cookbook/development/airdrops-and-faucets) · [Faucet de Circle](https://faucet.circle.com/)
 5. **Desplegar.** Seleccionar explícitamente Devnet y la wallet CLI de pruebas en Anchor, comprobar el saldo y ejecutar `anchor deploy`. Abrir el Program ID en Explorer con el selector en Devnet. Los límites del faucet y el tamaño del binario pueden afectar el fondeo necesario. [Desarrollo local y despliegue con Anchor](https://www.anchor-lang.com/docs/quickstart/local)
 6. **Conectar la web.** Configurar el RPC de Devnet, IDL, Program ID y mint público de prueba. Hacer una primera integración con una segunda wallet de desarrollo. Cuando el navegador muestre la opción para conectar Phantom, el usuario puede aprobar la conexión y probar un aporte y un retiro. Confirmar las dos firmas en Explorer. [Integración de Phantom con Solana](https://docs.phantom.com/solana/integrating-phantom)
