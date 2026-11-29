@@ -1,0 +1,13 @@
+[toolchain]
+anchor_version = "1.2.2"
+solana_version = "4.1.2"
+
+[programs.localnet]
+parcela = "AuaJN5yYnswdxNh8PBiFf7w9HGU1Uv1mCB7T6f75C7rD"
+
+[programs.devnet]
+parcela = "AuaJN5yYnswdxNh8PBiFf7w9HGU1Uv1mCB7T6f75C7rD"
+
+[provider]
+cluster = "localnet"
+wallet = "~/.config/solana/parcela-deployer-devnet.json"
