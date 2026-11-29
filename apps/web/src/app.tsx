@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import {
-  balanceOf, crops, formatAmount, frequencies, needsCare, parseAmount, progressOf, readGoal, saveGoal, stageOf,
+  balanceOf, crops, formatAmount, frequencies, initialGoal, needsCare, parseAmount, plotLabel, progressOf, readPlan, savePlan,
   type Crop, type Frequency, type Goal,
 } from './goal'
 import { Terrain } from './terrain'
+import { Ventures } from './ventures'
 
 type DialogMode = 'goal' | 'deposit' | 'withdraw'
 
@@ -100,7 +101,7 @@ function GoalDialog({ mode, current, save, onClose }: {
                 {Object.entries(frequencies).map(([key, name]) => <option key={key} value={key}>{name}</option>)}
               </select>
             </div>
-            <p className="dialog-note">La nueva meta sustituye la simulación actual en este navegador.</p>
+            <p className="dialog-note">La meta y su actividad se guardan en este navegador.</p>
           </div>
         )}
         {error && <p role="alert" className="form-error">{error}</p>}
@@ -111,14 +112,34 @@ function GoalDialog({ mode, current, save, onClose }: {
 }
 
 export function App() {
-  const [goal, setGoal] = useState(readGoal)
+  const [plan, setPlan] = useState(readPlan)
   const [mode, setMode] = useState<DialogMode | null>(null)
+  const [section, setSection] = useState<'plots' | 'ventures'>('plots')
   const [announcement, setAnnouncement] = useState('')
-  const balance = balanceOf(goal)
-  const progress = progressOf(goal, balance)
-  const dry = needsCare(goal)
+  const goal = plan.plots[plan.selected]
+  const balance = goal ? balanceOf(goal) : 0
+  const progress = goal ? progressOf(goal, balance) : 0
+  const dry = goal ? needsCare(goal) : false
+  const freePlot = plan.plots.indexOf(null)
 
-  useEffect(() => saveGoal(goal), [goal])
+  useEffect(() => savePlan(plan), [plan])
+
+  function selectPlot(index: number) {
+    setPlan((current) => ({ ...current, selected: index }))
+  }
+
+  function setGoal(next: Goal) {
+    setPlan((current) => ({
+      ...current,
+      plots: current.plots.map((plot, index) => index === current.selected ? next : plot),
+    }))
+  }
+
+  function newGoal() {
+    if (freePlot === -1) return
+    selectPlot(goal ? freePlot : plan.selected)
+    setMode('goal')
+  }
 
   function applyGoal(next: Goal, message: string) {
     setGoal(next)
@@ -130,16 +151,22 @@ export function App() {
     <div className="shell">
       <header className="site-header">
         <div className="wordmark"><span className="wordmark-mark" aria-hidden="true"><i /><i /><i /></span>Parcela</div>
+        <nav className="app-nav" aria-label="Secciones">
+          <button type="button" aria-pressed={section === 'plots'} onClick={() => setSection('plots')}>Mis parcelas</button>
+          <button type="button" aria-pressed={section === 'ventures'} onClick={() => setSection('ventures')}>Emprendimientos</button>
+        </nav>
         <div className="header-controls">
           <span className="demo-badge"><span aria-hidden="true" /> Simulación</span>
-          <button className="new-goal" type="button" onClick={() => setMode('goal')}>Nueva meta</button>
+          {section === 'plots' && <button className="new-goal" type="button" disabled={freePlot === -1} onClick={newGoal}>Nueva meta</button>}
         </div>
       </header>
+      {section === 'ventures' ? <Ventures /> : <>
       <main className="workspace">
-        <Terrain crop={goal.crop} progress={progress} dry={dry} />
+        <Terrain plots={plan.plots} selected={plan.selected} onSelect={selectPlot} />
         <aside className="summary" aria-label="Resumen de ahorro">
+          {goal ? <>
           <div className="goal-heading">
-            <span className="eyebrow">Meta de ahorro</span>
+            <span className="eyebrow">Lote {plotLabel(plan.selected)} · Meta de ahorro</span>
             <h1>{goal.name}</h1>
           </div>
           <div className="balance">
@@ -189,17 +216,26 @@ export function App() {
             </ul>
             {goal.movements.length === 0 && <p>Tu primer aporte aparecerá aquí.</p>}
           </section>
+          </> : (
+            <div className="goal-heading empty-plot">
+              <span className="eyebrow">Lote {plotLabel(plan.selected)}</span>
+              <h1>Lote disponible</h1>
+              <p>Crea una meta y elige qué cultivar aquí.</p>
+              <button type="button" className="primary" onClick={() => setMode('goal')}>Crear meta en este lote</button>
+            </div>
+          )}
         </aside>
       </main>
       <footer className="site-footer">
-        <p>Parcela ilustrativa sobre el relieve de Quri-Ñawi.</p>
+        <p>Lotes ilustrativos sobre la cartografía de Quri-Ñawi.</p>
         <details>
           <summary>Créditos del mapa</summary>
-          <p>Relieve <a href="https://registry.opendata.aws/terrain-tiles/">Mapzen Terrain Tiles</a>. Imagen <a href="https://cloudless.eox.at">EOxCloudless de EOX IT Services GmbH</a>, contiene datos Copernicus Sentinel modificados 2016. Color y sombreado modificados. <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Ríos © <a href="https://www.openstreetmap.org/copyright">colaboradores de OpenStreetMap</a>, ODbL.</p>
+          <p>Imagen <a href="https://cloudless.eox.at">EOxCloudless de EOX IT Services GmbH</a>, contiene datos Copernicus Sentinel modificados 2016. Color y sombreado modificados. <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Ríos © <a href="https://www.openstreetmap.org/copyright">colaboradores de OpenStreetMap</a>, ODbL.</p>
         </details>
       </footer>
+      </>}
       <div className="sr-only" role="status">{announcement}</div>
-      {mode && <GoalDialog mode={mode} current={goal} save={applyGoal} onClose={() => setMode(null)} />}
+      {mode && <GoalDialog mode={mode} current={goal ?? initialGoal} save={applyGoal} onClose={() => setMode(null)} />}
     </div>
   )
 }
