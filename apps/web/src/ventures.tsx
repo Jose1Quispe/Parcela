@@ -67,7 +67,7 @@ export function Ventures() {
   return (
     <main className="ventures" id="emprendimientos">
       <header className="venture-intro">
-        <span className="eyebrow">Simulación · Bolivia</span>
+        <span className="eyebrow">Escenarios ilustrativos · Bolivia</span>
         <h1>Emprendimientos</h1>
         <p>Explora negocios ficticios y compara cuánto podrías recuperar si su caja cambia.</p>
       </header>
@@ -91,7 +91,7 @@ export function Ventures() {
           </div>
           <div className="venture-simulator">
             <div className="sim-inputs">
-              <label>Aporte simulado en Bs
+              <label>Aporte de ejemplo en Bs
                 <input inputMode="decimal" value={input} onChange={(event) => setInput(event.currentTarget.value)}
                   aria-invalid={!validAmount} aria-describedby={!validAmount ? 'venture-amount-error' : undefined} />
               </label>
@@ -120,7 +120,7 @@ export function Ventures() {
                 {validAmount && <small>{difference < 0 ? 'Pérdida' : 'Variación sobre el aporte'} {exactBs(Math.abs(difference))}</small>}
               </div>
             </div>
-            <p className="venture-method">La simulación asigna el {venture.fraction} % del excedente al fondo de devolución y lo reparte según la proporción aportada. Las cifras son ficticias. En una inversión real se puede perder todo el aporte.</p>
+            <p className="venture-method">El cálculo asigna el {venture.fraction} % del excedente al fondo de devolución y lo reparte según la proporción aportada. Las cifras y los negocios son ficticios. En una inversión real se puede perder todo el aporte.</p>
           </div>
         </section>
       </div>

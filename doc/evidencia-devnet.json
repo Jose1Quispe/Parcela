@@ -1,0 +1,63 @@
+{
+  "network": "devnet",
+  "rpc": "https://api.devnet.solana.com",
+  "program": "AuaJN5yYnswdxNh8PBiFf7w9HGU1Uv1mCB7T6f75C7rD",
+  "payer": "Abm16t4gwE4Tbv2qtJFsE4mfiWGypnuyn8G6Hkjfr2H6",
+  "token": "Token SPL de prueba creado para Parcela",
+  "decimals": 6,
+  "startedAt": "2026-11-29T06:51:52.002Z",
+  "goalId": [
+    69,
+    198,
+    226,
+    70,
+    239,
+    219,
+    161,
+    74,
+    171,
+    254,
+    211,
+    149,
+    211,
+    109,
+    142,
+    217
+  ],
+  "operations": {
+    "initialize": {
+      "signature": "2bR4jGBCLGtwG16QCM9Q6LNopTHxBryXdKSpPrne8sSfAFBwZYX4mteixdRDgufMFpPEsLNbUWkv1JQaUYRTTzTp",
+      "rawTransaction": "AU+x8kaetzQibq4aQcUFM03Lf/wiuQY+FDvoSR6oDpNCK6UlcJM0MCS+9lmT9yGgxAKO7GDJDcMab+aNVbIwHgcBAAUIjqCuyrm+q3OIYOKLi4ANirJewRZJfZHHSZ+m5kGiEtE7yw6tG+CvqCVBy7WYBeW+/nQsTYw0hKV2dwkqeByX3AcRbnEV4iEM+hJtEZUUKrbGuip3ncQjSov7r+qnKN5MAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACMlyWPTiSJ8bs9ECkUjg2DC1oTmdr/EIQEjnvY2+n4WZMxCT+3U2jgiY4TUN4jZkbyPj5v0cRnFBc5A8YL1ee2Bt324ddloZPZy+FGzut5rBy0he1fWzeROoz1hX7/AKkN4yPTjQU9s1azdpKB/24T28Q/th/P4mgLWY5esswo67QEYhYTNmDkct0VVZKXZKvFgfOZ5lrEOH3kxugh/7JwAQUHAAcCAQYEAyAntrxXxORMYEXG4kbv26FKq/7TldNtjtmAlpgAAAAAAA==",
+      "blockhash": "D7iGCdGtKA2TRVw6i5ZAppdHiuge1x6iquT9u7JGmc3Z",
+      "lastValidBlockHeight": 514581298,
+      "explorer": "https://explorer.solana.com/tx/2bR4jGBCLGtwG16QCM9Q6LNopTHxBryXdKSpPrne8sSfAFBwZYX4mteixdRDgufMFpPEsLNbUWkv1JQaUYRTTzTp?cluster=devnet",
+      "slot": 527503120,
+      "confirmed": true
+    },
+    "deposit": {
+      "signature": "5LoZUXUsPSZEaJEuNNuLiJKotKkCFou7eGxDBF2VnRs5FWv8PL7igTho2rb5iwF25cixW7Eqr4mh1misACVxocb9",
+      "rawTransaction": "AdklJ9yL0/ubEO3YHjumoazuugd7nTS6FsorJB4IAcLYP9zjH7F45KFwbJQCkiERvbnhdoQmAFgQnHj8WhVH4ggBAAYJjqCuyrm+q3OIYOKLi4ANirJewRZJfZHHSZ+m5kGiEtE7yw6tG+CvqCVBy7WYBeW+/nQsTYw0hKV2dwkqeByX3GCJQ9HDDsAxaHND+G+GYU8oDASv9oDAn2BFiJDLGVjKAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACMlyWPTiSJ8bs9ECkUjg2DC1oTmdr/EIQEjnvY2+n4WZMxCT+3U2jgiY4TUN4jZkbyPj5v0cRnFBc5A8YL1ee2Bt324ddloZPZy+FGzut5rBy0he1fWzeROoz1hX7/AKkHEW5xFeIhDPoSbRGVFCq2xroqd53EI0qL+6/qpyjeTA3jI9ONBT2zVrN2koH/bhPbxD+2H8/iaAtZjl6yzCjrhUb+7sTEYBUit22XmBhbLafWWNa7IHVYbrLtq8uOYFsBBQgACAcCAQYEAxDyI8aJUuHytsDGLQAAAAAA",
+      "blockhash": "9yG1kK45BoMjwbYddnDjcu12PFHmYGuhZKXmcAcUjTDU",
+      "lastValidBlockHeight": 514581305,
+      "explorer": "https://explorer.solana.com/tx/5LoZUXUsPSZEaJEuNNuLiJKotKkCFou7eGxDBF2VnRs5FWv8PL7igTho2rb5iwF25cixW7Eqr4mh1misACVxocb9?cluster=devnet",
+      "slot": 527503127,
+      "confirmed": true
+    },
+    "withdraw": {
+      "signature": "3mYbULAkk7AviZkJiYW1DzykdTk1RYL5NRtmBMUXMZeTC5Ud1m6MTtZE4wQagqeXVREpa9Ec1QwagoANLrmBe1Fx",
+      "rawTransaction": "AYpymzeCj+o48Qj6Q3ocpxYV1AZMF4cbMiczHbHY99OO1wb0LObEu09LEmZuUevdpK2CZ5gSa1KuYo2cdfwjvgsBAAYJjqCuyrm+q3OIYOKLi4ANirJewRZJfZHHSZ+m5kGiEtE7yw6tG+CvqCVBy7WYBeW+/nQsTYw0hKV2dwkqeByX3GCJQ9HDDsAxaHND+G+GYU8oDASv9oDAn2BFiJDLGVjKAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACMlyWPTiSJ8bs9ECkUjg2DC1oTmdr/EIQEjnvY2+n4WZMxCT+3U2jgiY4TUN4jZkbyPj5v0cRnFBc5A8YL1ee2Bt324ddloZPZy+FGzut5rBy0he1fWzeROoz1hX7/AKkHEW5xFeIhDPoSbRGVFCq2xroqd53EI0qL+6/qpyjeTA3jI9ONBT2zVrN2koH/bhPbxD+2H8/iaAtZjl6yzCjrBRvw5cgBg7f7PruzSIgPBbugkszhOKp3R8UBzAjXBIIBBQgACAcCAQYEAxC3EkaclG2hIkBCDwAAAAAA",
+      "blockhash": "LwkUqwjbpGF7hF1irqnkGhgJVnpBA7yUMBaDDdcWtU1",
+      "lastValidBlockHeight": 514581310,
+      "explorer": "https://explorer.solana.com/tx/3mYbULAkk7AviZkJiYW1DzykdTk1RYL5NRtmBMUXMZeTC5Ud1m6MTtZE4wQagqeXVREpa9Ec1QwagoANLrmBe1Fx?cluster=devnet",
+      "slot": 527503133,
+      "confirmed": true
+    }
+  },
+  "mint": "wDBfGtAaigYi38YLz3DNgD6d4NpphyEx43rDuNUs6ev",
+  "goal": "UbGgLamG4NqCzDG4ffRqfYAdeTda1togCCK74mph8gB",
+  "vault": "52Qe4vtERu2cXbTdkZyiWnEDySotVc1wbTxuE39K6JVy",
+  "explorer": "https://explorer.solana.com/address/AuaJN5yYnswdxNh8PBiFf7w9HGU1Uv1mCB7T6f75C7rD?cluster=devnet",
+  "finalVaultAmount": "2000000",
+  "completedAt": "2026-11-29T06:52:02.607Z",
+  "binarySha256": "5eec0c524144f5203b184fe54e8a6697e16ad30c31cf5f53ba2b25584187e4fd"
+}

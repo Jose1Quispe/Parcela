@@ -16,91 +16,49 @@ export const frequencies: Record<Frequency, string> = {
 export type Movement = {
   type: 'deposit' | 'withdraw'
   cents: number
-  at: number
+  at: number | null
+  signature: string
 }
 
-export type Goal = {
+export type PlotDetails = {
   name: string
-  target: number
   crop: Crop
   frequency: Frequency
-  movements: Movement[]
-  simulateLate: boolean
 }
 
-const previousStorageKey = 'parcela.goal.v1'
-const storageKey = 'parcela.plots.v2'
+export type Goal = PlotDetails & {
+  target: number
+  balance: number
+  movements: Movement[]
+}
+
 export const plotCount = 6
 const day = 86_400_000
 
-export const initialGoal: Goal = {
-  name: 'Mi primera laptop',
-  target: 1000,
-  crop: 'coffee',
-  frequency: 'weekly',
-  movements: [{ type: 'deposit', cents: 300, at: Date.now() }],
-  simulateLate: false,
-}
+export const defaultDetails = (name: string): PlotDetails => ({ name, crop: 'coffee', frequency: 'weekly' })
+const detailsKey = (owner: string, index: number) => 'parcela.devnet.goal.' + owner + '.' + index
 
-export type PlotPlan = {
-  plots: (Goal | null)[]
-  selected: number
-}
-
-function isGoal(value: Goal | null | undefined): value is Goal {
-  return !!value && typeof value.name === 'string' && !!value.name.trim() && Number.isSafeInteger(value.target) &&
-    value.target > 0 && Object.hasOwn(crops, value.crop) && Object.hasOwn(frequencies, value.frequency) &&
-    typeof value.simulateLate === 'boolean' && Array.isArray(value.movements) &&
-    value.movements.every((m) => m && ['deposit', 'withdraw'].includes(m.type) &&
-      Number.isSafeInteger(m.cents) && m.cents > 0 && Number.isFinite(m.at)) &&
-    balanceOf(value) >= 0
-}
-
-export function readPlan(): PlotPlan {
-  let first = initialGoal
+export function readDetails(owner: string, index: number): PlotDetails {
   try {
-    const saved = localStorage.getItem(storageKey)
-    if (saved) {
-      const plan: PlotPlan = JSON.parse(saved)
-      if (Array.isArray(plan.plots) && plan.plots.length === plotCount &&
-        plan.plots.every((plot) => plot === null || isGoal(plot)) &&
-        Number.isInteger(plan.selected) && plan.selected >= 0 && plan.selected < plotCount
-      ) return plan
+    const raw = localStorage.getItem(detailsKey(owner, index))
+    if (raw) {
+      const details = JSON.parse(raw) as PlotDetails
+      if (details && typeof details.name === 'string' && details.name.trim() &&
+        Object.hasOwn(crops, details.crop) && Object.hasOwn(frequencies, details.frequency)) return details
     }
-    const previous = localStorage.getItem(previousStorageKey)
-    if (previous) {
-      const goal = JSON.parse(previous) as Goal
-      if (isGoal(goal)) first = goal
-    }
-  } catch {
-    // A blocked or damaged demo store falls back to the example.
-  }
-  return {
-    selected: 0,
-    plots: [
-      first,
-      { ...initialGoal, name: 'Viaje a Cochabamba', crop: 'corn', target: 1200, movements: [{ type: 'deposit', cents: 720, at: Date.now() }] },
-      null,
-      { ...initialGoal, name: 'Materiales de estudio', crop: 'cacao', target: 800, movements: [{ type: 'deposit', cents: 800, at: Date.now() }] },
-      null,
-      null,
-    ],
-  }
+  } catch { /* Browser storage may be unavailable. */ }
+  return defaultDetails('Meta ' + plotLabel(index))
 }
 
-export function savePlan(plan: PlotPlan) {
+export function saveDetails(owner: string, index: number, details: PlotDetails) {
   try {
-    localStorage.setItem(storageKey, JSON.stringify(plan))
-  } catch {
-    // The demo still works for the current page session.
-  }
+    localStorage.setItem(detailsKey(owner, index), JSON.stringify(details))
+  } catch { /* The on-chain goal is available independently of this label. */ }
 }
 
 export const plotLabel = (index: number) => String(index + 1).padStart(2, '0')
 
-export function balanceOf(goal: Goal) {
-  return goal.movements.reduce((total, m) => total + (m.type === 'deposit' ? m.cents : -m.cents), 0)
-}
+export const balanceOf = (goal: Goal) => goal.balance
 
 export function progressOf(goal: Goal, balance: number) {
   return Math.min(balance / goal.target, 1)
@@ -115,8 +73,7 @@ export function stageOf(progress: number) {
 
 export function needsCare(goal: Goal, now = Date.now()) {
   const lastDeposit = goal.movements.findLast((m) => m.type === 'deposit')
-  if (!lastDeposit) return false
-  if (goal.simulateLate) return true
+  if (lastDeposit?.at == null) return false
 
   const due = new Date(lastDeposit.at)
   if (goal.frequency === 'monthly') {

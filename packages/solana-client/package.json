@@ -4,7 +4,8 @@
   "type": "module",
   "description": "Cliente compartido para el programa de Parcela en Solana",
   "scripts": {
-    "test:vault": "node --test test-vault.mjs"
+    "test:vault": "node --test test-vault.mjs",
+    "prove:devnet": "node prove-devnet.mjs"
   },
   "dependencies": {
     "@anchor-lang/core": "1.2.2",

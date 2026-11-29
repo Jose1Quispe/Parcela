@@ -1,0 +1,29 @@
+{
+  "network": "devnet",
+  "program": "AuaJN5yYnswdxNh8PBiFf7w9HGU1Uv1mCB7T6f75C7rD",
+  "mint": "wDBfGtAaigYi38YLz3DNgD6d4NpphyEx43rDuNUs6ev",
+  "goal": "3ioi4rfeNBdRgY5aHKahMYRhqGZjWGK3EbNwUctRPLt8",
+  "vault": "A3oisWeMKQTotiVwEdyW8exCkfeDPBkWz9VuwU3HW7Rn",
+  "browser": "Chromium; firmante de desarrollo mediante un adaptador de prueba",
+  "operations": {
+    "initialize": {
+      "signature": "2ZVxd4v6AjffrG3iu4qwacRMUjUuHbK3oDif5m1AYa56crSSib5ok1NJwZEA2GvcseNQUhcKsu1ifPntPzvgHvQC",
+      "slot": 527506889,
+      "confirmation": "finalized",
+      "explorer": "https://explorer.solana.com/tx/2ZVxd4v6AjffrG3iu4qwacRMUjUuHbK3oDif5m1AYa56crSSib5ok1NJwZEA2GvcseNQUhcKsu1ifPntPzvgHvQC?cluster=devnet"
+    },
+    "deposit": {
+      "signature": "3BKZQKdmQEvDw627FgKf6SojMw2D2YLa2APTnfbFsRbGPj8k6cQYJUhWVoNzAtfobqxCTCtY5iYTXRNR4TCZXvP5",
+      "slot": 527506910,
+      "confirmation": "finalized",
+      "explorer": "https://explorer.solana.com/tx/3BKZQKdmQEvDw627FgKf6SojMw2D2YLa2APTnfbFsRbGPj8k6cQYJUhWVoNzAtfobqxCTCtY5iYTXRNR4TCZXvP5?cluster=devnet"
+    },
+    "withdraw": {
+      "signature": "21ykuBtqnnkTP37JmSgFCM55X4Z98SX5VY1q83VAqkWYV6ZgaSKVKroWh7HixUc81FMMMGFKFkQ9UFktc9LZiLGh",
+      "slot": 527506931,
+      "confirmation": "finalized",
+      "explorer": "https://explorer.solana.com/tx/21ykuBtqnnkTP37JmSgFCM55X4Z98SX5VY1q83VAqkWYV6ZgaSKVKroWh7HixUc81FMMMGFKFkQ9UFktc9LZiLGh?cluster=devnet"
+    }
+  },
+  "finalVaultAmount": "2000000"
+}
