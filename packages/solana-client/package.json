@@ -1,0 +1,6 @@
+{
+  "name": "@parcela/solana-client",
+  "private": true,
+  "type": "module",
+  "description": "Cliente compartido para el programa de Parcela en Solana"
+}
