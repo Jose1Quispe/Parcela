@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "pnpm --filter @parcela/web dev",
     "check": "pnpm --filter @parcela/web typecheck",
+    "test:program": "pnpm --filter @parcela/solana-client test:vault",
     "build": "pnpm --filter @parcela/web build",
     "preview": "pnpm --filter @parcela/web preview"
   }
